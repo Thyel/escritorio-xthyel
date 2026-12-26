@@ -1,0 +1,15 @@
+{
+  "name": "Escritório XTHYEL",
+  "short_name": "XTHYEL",
+  "description": "Escritório digital da Agência XTHYEL: aprovações, indicadores, equipe e atas.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FBFAFF",
+  "theme_color": "#37278A",
+  "icons": [
+    { "src": "/assets/simbolo.png", "sizes": "1080x1080", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/logo.png", "sizes": "1080x1080", "type": "image/png", "purpose": "any" }
+  ]
+}

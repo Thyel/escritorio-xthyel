@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Escritório XTHYEL</title>
+<meta name="theme-color" content="#37278A">
+<link rel="icon" href="/assets/simbolo.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<style>
+:root{
+  --fundo:#FBFAFF; --texto:#1E1B2E; --suave:#5B5570; --linha:#E4DEF5;
+  --indigo:#37278A; --indigo-esc:#150F38; --violeta:#A78BFA; --rosa:#EC4899; --ciano:#22C8E5;
+  --cartao:#FFFFFF; --sombra:0 10px 30px rgba(55,39,138,.10),0 2px 8px rgba(55,39,138,.06);
+  --raio:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:
+  radial-gradient(900px 480px at 85% -120px,rgba(167,139,250,.22),transparent 60%),
+  radial-gradient(700px 420px at -120px 220px,rgba(34,200,229,.14),transparent 60%),
+  var(--fundo);color:var(--texto);min-height:100vh}
+button{font:inherit;cursor:pointer;border:0}
+img{max-width:100%}
+.topo{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);background:rgba(251,250,255,.86);border-bottom:1px solid var(--linha)}
+.topo-in{max-width:1220px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:13px;object-fit:cover;box-shadow:var(--sombra)}
+.topo h1{font-size:19px;letter-spacing:.02em;background:linear-gradient(90deg,var(--indigo),var(--rosa));-webkit-background-clip:text;background-clip:text;color:transparent}
+.topo p{font-size:12px;color:var(--suave)}
+.topo .acoes{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;transition:transform .15s,box-shadow .15s}
+.btn:active{transform:scale(.97)}
+.btn-primario{color:#fff;background:linear-gradient(120deg,var(--indigo),#6D28D9 55%,var(--rosa));box-shadow:0 8px 20px rgba(109,40,217,.30)}
+.btn-fantasma{background:#fff;color:var(--indigo);border:1px solid var(--linha)}
+.ponto-vivo{width:9px;height:9px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 4px rgba(34,197,94,.18);display:inline-block}
+main{max-width:1220px;margin:auto;padding:18px 16px 60px;display:grid;gap:18px}
+.cartao{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio);box-shadow:var(--sombra);padding:20px}
+h2{font-size:18px;display:flex;align-items:center;gap:9px}
+h2 .risco{width:26px;height:5px;border-radius:99px;background:linear-gradient(90deg,var(--violeta),var(--rosa))}
+.sub{color:var(--suave);font-size:13px;margin-top:4px}
+/* Aprovações — primeira tela */
+.aprovacoes{border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(120deg,var(--violeta),var(--rosa),var(--ciano)) border-box}
+.pedido{border:1px solid var(--linha);border-radius:16px;padding:16px;margin-top:14px;background:#FCFBFF}
+.pedido h3{font-size:16px}
+.pedido p{color:var(--suave);font-size:14px;margin-top:5px;line-height:1.45}
+.pedido .resp{font-size:12px;font-weight:700;color:var(--indigo);text-transform:uppercase;letter-spacing:.05em}
+.pedido .botoes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.btn-aprovar,.btn-recusar{padding:15px;border-radius:14px;font-size:16px;font-weight:800;color:#fff}
+.btn-aprovar{background:linear-gradient(120deg,#16A34A,#22C55E);box-shadow:0 8px 18px rgba(34,197,94,.30)}
+.btn-recusar{background:linear-gradient(120deg,#DC2626,#F43F5E);box-shadow:0 8px 18px rgba(244,63,94,.28)}
+.aguardando{display:flex;gap:11px;align-items:flex-start;border:1px dashed #C9BFF2;background:#F5F1FF;border-radius:14px;padding:13px 15px;margin-top:11px}
+.aguardando .ok{flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;background:linear-gradient(135deg,var(--indigo),var(--rosa))}
+.aguardando b{font-size:14px}.aguardando p{font-size:13px;color:var(--suave);margin-top:2px;line-height:1.4}
+.vazio{margin-top:12px;color:var(--suave);font-size:14px}
+.fluxo{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:13px}
+.fluxo .etapa{display:flex;align-items:center;gap:7px;background:#F5F1FF;border:1px solid #DDD2F7;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:800;color:var(--indigo)}
+.fluxo .etapa b{background:linear-gradient(120deg,var(--indigo),var(--rosa));color:#fff;border-radius:999px;min-width:22px;text-align:center;padding:1px 6px;font-size:12px}
+.fluxo .seta{color:var(--violeta);font-weight:900}
+.triagem-item{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--linha);background:#FCFBFF;border-radius:14px;padding:13px 15px;margin-top:11px}
+.triagem-item .selo{flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;background:linear-gradient(135deg,var(--ciano),var(--indigo))}
+.triagem-item b{font-size:14px}.triagem-item p{font-size:13px;color:var(--suave);margin-top:2px;line-height:1.45}
+.triagem-item .orientacao{color:#37304F;background:#F5F1FF;border-radius:10px;padding:8px 11px;margin-top:7px}
+
+/* Indicadores */
+.meta-topo{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+.meta-valor{font-size:30px;font-weight:900;letter-spacing:-.02em}
+.meta-valor small{font-size:15px;color:var(--suave);font-weight:700}
+.barra{height:16px;border-radius:99px;background:#ECE7FA;overflow:hidden;margin-top:10px;box-shadow:inset 0 2px 5px rgba(55,39,138,.15)}
+.barra i{display:block;height:100%;min-width:0;border-radius:99px;background:linear-gradient(90deg,var(--ciano),var(--violeta),var(--rosa));transition:width .8s ease}
+.grade-ind{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.ind{border:1px solid var(--linha);border-radius:16px;padding:14px;background:linear-gradient(160deg,#fff,#F7F4FF)}
+.ind b{font-size:23px;display:block;letter-spacing:-.01em}
+.ind span{font-size:12px;color:var(--suave);font-weight:600}
+/* Escritório */
+.escritorio{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:start;position:relative}
+.sala{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--linha);box-shadow:var(--sombra);aspect-ratio:500/380;background:#EFEAFB;isolation:isolate}
+.sala.larga{grid-column:span 2;aspect-ratio:800/380}
+.sala .cenario{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.sala-cab{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:8px;padding:12px 14px}
+.sala-cab .placa{background:rgba(21,15,56,.82);color:#fff;font-weight:800;font-size:13px;letter-spacing:.04em;text-transform:uppercase;padding:7px 12px;border-radius:999px;box-shadow:0 6px 16px rgba(21,15,56,.35)}
+.sala-cab .contagem{margin-left:auto;background:rgba(255,255,255,.9);color:var(--indigo);font-size:12px;font-weight:800;padding:6px 10px;border-radius:999px}
+.camada{position:absolute;inset:0;pointer-events:none}
+.camada-mesas{z-index:4}.camada-frente{z-index:5}.camada-agentes{z-index:8}
+.mesinha,.cadeirinha{position:absolute;left:0;top:0;pointer-events:none}
+.mesinha svg,.cadeirinha svg{width:100%;height:auto;display:block}
+.agente{transition:opacity .35s ease;background:none;width:var(--agW,78px);padding:0 1px;border-radius:16px;position:absolute;left:0;top:0;pointer-events:auto;touch-action:manipulation}
+.agente:hover,.agente:focus-visible{outline:none}.agente:hover svg,.agente:focus-visible svg{filter:drop-shadow(0 10px 10px rgba(21,15,56,.30))}
+.agente svg{width:100%;height:auto;display:block;margin:auto;filter:drop-shadow(0 7px 7px rgba(21,15,56,.20))}
+.agente.virado svg{transform:scaleX(-1)}
+@keyframes passo{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-3.4px) rotate(1.2deg)}}
+.agente.andando svg{animation:passo .42s ease-in-out infinite}
+.agente.andando.virado svg{animation:passo .42s ease-in-out infinite}
+@keyframes digitar{0%,100%{transform:translateY(0)}50%{transform:translateY(1.8px)}}
+.agente.sentado .braco-e{animation:digitar .34s ease-in-out infinite}
+.agente.sentado .braco-d{animation:digitar .34s ease-in-out -.17s infinite}
+.agente .braco{transform-box:fill-box;transform-origin:50% 12%}
+@keyframes balancar{0%,100%{transform:rotate(13deg)}50%{transform:rotate(-13deg)}}
+.agente.andando .braco-e{animation:balancar .42s ease-in-out infinite}
+.agente.andando .braco-d{animation:balancar .42s ease-in-out -.21s infinite}
+.cafezinho{position:absolute;right:-4px;top:38%;font-size:15px;filter:drop-shadow(0 2px 3px rgba(21,15,56,.3))}
+.agente .nome{display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.94);border:1px solid rgba(55,39,138,.14);border-radius:13px;font-size:10.5px;letter-spacing:-.01em;line-height:1.18;font-weight:800;padding:4px;margin-top:-9px;box-shadow:0 4px 10px rgba(21,15,56,.14);white-space:normal;overflow-wrap:break-word;height:34px;text-align:center}
+.agente .cargo{display:block;text-align:center;font-size:10px;line-height:1.2;color:#37278A;font-weight:700;margin:4px 3px 0;padding:2px 4px;background:rgba(255,255,255,.78);border-radius:9px;white-space:normal;overflow-wrap:break-word;height:26px}
+.status-dot{position:absolute;top:7px;right:max(6px,calc(50% - 45px));z-index:2;width:11px;height:11px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 6px rgba(21,15,56,.35)}
+.st-trabalhando,.st-fiscalizando,.st-revisando,.st-monitorando{background:#22C55E}
+.st-aguardando{background:#F59E0B}.st-treinando,.st-estudando{background:var(--ciano)}
+@keyframes respirar{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.4px)}}
+.agente .corpo{animation:respirar 3.4s ease-in-out infinite;transform-origin:50% 100%}
+.sala-vazia{position:absolute;z-index:2;left:50%;bottom:20px;transform:translateX(-50%);background:rgba(255,255,255,.92);border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;color:var(--indigo);box-shadow:var(--sombra);white-space:normal;text-align:center;max-width:94%}
+/* Atas e atividade */
+.ata{border:1px solid var(--linha);border-radius:16px;padding:15px 17px;margin-top:12px;background:#FCFBFF}
+.ata summary{cursor:pointer;font-weight:800;font-size:15px}
+.ata .quando{font-size:12px;color:var(--suave);font-weight:600}
+.ata p{font-size:14px;color:#37304F;line-height:1.55;margin-top:9px}
+.ata ul{margin:9px 0 2px 19px;font-size:13.5px;line-height:1.55;color:#37304F}
+.linha-tempo{margin-top:14px;display:grid;gap:0}
+.evento{display:grid;grid-template-columns:18px 1fr;gap:10px;position:relative;padding-bottom:16px}
+.evento::before{content:"";position:absolute;left:8px;top:18px;bottom:0;width:2px;background:linear-gradient(var(--violeta),transparent)}
+.evento:last-child::before{display:none}
+.evento .bolinha{width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,var(--violeta),var(--rosa));border:3px solid #fff;box-shadow:0 2px 7px rgba(109,40,217,.4);z-index:1}
+.evento p{font-size:14px;line-height:1.5}
+.evento small{color:var(--suave);font-size:12px;font-weight:600}
+/* Login / ficha / toast */
+.veu{position:fixed;inset:0;z-index:80;background:linear-gradient(150deg,rgba(21,15,56,.88),rgba(55,39,138,.82));display:grid;place-items:center;padding:18px}
+.login{background:#fff;border-radius:24px;padding:28px;width:min(400px,100%);box-shadow:0 30px 70px rgba(0,0,0,.4);text-align:center}
+.login img{width:92px;height:92px;border-radius:22px;object-fit:cover}
+.login h2{justify-content:center;margin-top:12px;font-size:21px}
+.login p{color:var(--suave);font-size:13.5px;margin:6px 0 16px;line-height:1.45}
+.login label{display:block;text-align:left;font-size:12.5px;font-weight:800;color:var(--indigo);margin:12px 0 5px}
+.login input{width:100%;padding:13px 14px;border:1.5px solid var(--linha);border-radius:13px;font:inherit;background:#FCFBFF}
+.login input:focus{outline:2px solid var(--violeta);border-color:transparent}
+.login .btn{width:100%;margin-top:18px;padding:14px}
+.erro{color:#DC2626;font-size:13.5px;font-weight:700;margin-top:12px;min-height:18px}
+.ficha{background:#fff;border-radius:24px;width:min(430px,100%);max-height:88vh;overflow:auto;padding:24px;box-shadow:0 30px 70px rgba(0,0,0,.4)}
+.ficha .retrato{width:150px;margin:auto}
+.ficha h3{text-align:center;font-size:20px}
+.ficha .cargo-g{text-align:center;color:var(--indigo);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin-top:3px}
+.ficha .funcao{text-align:center;color:var(--suave);font-size:14px;line-height:1.45;margin-top:8px}
+.ficha .nota{margin-top:15px;background:#F7F4FF;border:1px solid var(--linha);border-radius:15px;padding:14px;font-size:14.5px;line-height:1.55}
+.ficha .meta-f{display:flex;justify-content:space-between;gap:10px;margin-top:13px;font-size:12.5px;color:var(--suave);font-weight:700}
+.ficha .btn{width:100%;margin-top:17px}
+.oculto{display:none!important}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);z-index:90;background:var(--indigo-esc);color:#fff;font-weight:700;font-size:14px;padding:13px 19px;border-radius:999px;box-shadow:0 16px 36px rgba(21,15,56,.45);transition:transform .3s;max-width:92vw;text-align:center}
+.toast.mostra{transform:translate(-50%,0)}
+.rodape{text-align:center;color:var(--suave);font-size:12.5px;padding:6px 16px 30px}
+@media(max-width:900px){.escritorio{grid-template-columns:1fr 1fr}.sala.larga{grid-column:span 2}}
+@media(max-width:620px){
+  .escritorio{grid-template-columns:1fr}.sala.larga{grid-column:span 1;aspect-ratio:500/380}
+  .sala{aspect-ratio:500/380}
+  .agente .nome{font-size:9.5px;height:32px;padding:3px}
+  .agente .nome,.agente .cargo{width:114%;margin-left:-7%}
+  .agente .cargo{font-size:9px;height:25px}
+  .status-dot{width:10px;height:10px;top:5px;right:max(5px,calc(50% - 37px))}
+  /* topo compacto: titulo e botoes numa linha so a 390px */
+  .topo-in{padding:8px 12px;gap:8px}
+  .logo{width:36px;height:36px;border-radius:10px}
+  .topo h1{font-size:15.5px;white-space:nowrap}
+  .topo p{display:none}
+  .topo .acoes{gap:6px}
+  .topo .btn{padding:8px 11px;font-size:12.5px;white-space:nowrap}
+  .btn{padding:9px 13px;font-size:13px}
+  .pedido .botoes{grid-template-columns:1fr}
+  main{padding:14px 12px 50px}.cartao{padding:16px}
+  .sala-cab{padding:10px 11px}.sala-cab .placa{font-size:12px;padding:6px 10px}
+  .sala-vazia{white-space:normal;text-align:center;line-height:1.3}
+}
+@media(prefers-reduced-motion:reduce){.agente .corpo,.agente.andando svg,.agente.sentado .braco-e,.agente.sentado .braco-d{animation:none}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-in">
+    <img class="logo" src="/assets/simbolo.png" alt="Logo XTHYEL">
+    <div>
+      <h1>Escritório XTHYEL</h1>
+      <p><span class="ponto-vivo"></span> Agência trabalhando · atualiza sozinho a cada 15s</p>
+    </div>
+    <div class="acoes">
+      <button class="btn btn-primario" id="btnReuniao" type="button">Reunião geral</button>
+      <button class="btn btn-fantasma" id="btnSair" type="button">Sair</button>
+    </div>
+  </div>
+</header>
+
+<main id="app" class="oculto">
+  <section class="cartao aprovacoes" id="secAprovacoes" aria-label="Aprovações"></section>
+  <section class="cartao" id="secIndicadores" aria-label="Indicadores"></section>
+  <section aria-label="Escritório visual">
+    <div class="cartao" style="margin-bottom:16px">
+      <h2><span class="risco"></span> O escritório</h2>
+      <p class="sub">Toque em um agente para abrir a ficha dele. Verde = trabalhando · amarelo = aguardando · ciano = treinando/estudando.</p>
+    </div>
+    <div class="escritorio" id="escritorio"></div>
+  </section>
+  <section class="cartao" id="secAtas" aria-label="Reuniões e atas"></section>
+  <section class="cartao" id="secAtividade" aria-label="Atividade recente"></section>
+</main>
+<p class="rodape">XTHYEL · escritório digital da agência · dados reais registrados pela equipe</p>
+
+<div class="veu oculto" id="veuLogin">
+  <form class="login" id="formLogin">
+    <img src="/assets/logo.png" alt="XTHYEL">
+    <h2 id="loginTitulo">Bem-vindo, chefe</h2>
+    <p id="loginTexto">Entre para ver o escritório, as aprovações e os números da agência.</p>
+    <label for="campoUsuario">Usuário</label>
+    <input id="campoUsuario" autocomplete="username" required>
+    <label for="campoSenha">Senha</label>
+    <input id="campoSenha" type="password" autocomplete="current-password" required>
+    <div id="blocoCodigo" class="oculto">
+      <label for="campoCodigo">Código de setup</label>
+      <input id="campoCodigo" autocomplete="off">
+    </div>
+    <button class="btn btn-primario" type="submit" id="btnEntrar">Entrar</button>
+    <div class="erro" id="loginErro" role="alert"></div>
+  </form>
+</div>
+
+<div class="veu oculto" id="veuFicha">
+  <div class="ficha" id="ficha"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const reais = (n) => "R$ " + Number(n || 0).toLocaleString("pt-BR", {minimumFractionDigits: 0, maximumFractionDigits: 2});
+const dataBR = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString("pt-BR", {day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}); };
+let estado = null, precisaSetup = false, timerToast = null;
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("mostra");
+  clearTimeout(timerToast); timerToast = setTimeout(() => t.classList.remove("mostra"), 3600);
+}
+async function api(rota, opcoes) {
+  const r = await fetch(rota, Object.assign({headers: {"Content-Type": "application/json"}}, opcoes || {}));
+  const corpo = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(corpo.erro || ("Erro " + r.status));
+  return corpo;
+}
+// ------------------------------------------------------------ bonequinhos
+// Personagens SVG desenhados com detalhe: pele, cabelo, rosto, roupa por
+// setor e acessórios variam por agente. Leve: só transform/opacity animam.
+const APARENCIA = {
+  ceo:          {pele:"#C68863", cabelo:"#241A14", estilo:"bone",     roupa:"#150F38", roupa2:"#37278A", calca:"#232038", barba:true},
+  coo:          {pele:"#8D5524", cabelo:"#17110C", estilo:"curto",    roupa:"#37278A", roupa2:"#4C3596", calca:"#2A2745", oculos:true},
+  cfo:          {pele:"#F1C27D", cabelo:"#5B3A1E", estilo:"coque",    roupa:"#3B2A6B", roupa2:"#5B439E", calca:"#2E2A4A", fem:true},
+  cto:          {pele:"#FFDBAC", cabelo:"#2E2A26", estilo:"espetado", roupa:"#1E1B2E", roupa2:"#37278A", calca:"#33304F", oculos:true},
+  fiscal:       {pele:"#A0663A", cabelo:"#0F0C0A", estilo:"raspado",  roupa:"#2A1E5C", roupa2:"#45308A", calca:"#26223F", barba:true},
+  qualificacao: {pele:"#E8B08A", cabelo:"#6B3410", estilo:"longo",    roupa:"#7C3AED", roupa2:"#A78BFA", calca:"#3B2A6B", fem:true},
+  sdr:          {pele:"#C68863", cabelo:"#1C130C", estilo:"espetado", roupa:"#37278A", roupa2:"#6D28D9", calca:"#2A2745", headset:true},
+  copywriter:   {pele:"#FFDBAC", cabelo:"#B45309", estilo:"ondulado", roupa:"#DB2777", roupa2:"#EC4899", calca:"#4A1942", fem:true},
+  closer:       {pele:"#8D5524", cabelo:"#100B08", estilo:"cacheado", roupa:"#4C1D95", roupa2:"#7C3AED", calca:"#241E3E", barba:true, headset:true},
+  followup:     {pele:"#F1C27D", cabelo:"#3F2A14", estilo:"franja",   roupa:"#6D28D9", roupa2:"#A78BFA", calca:"#33265E", fem:true, headset:true},
+  inteligencia: {pele:"#A0663A", cabelo:"#241A14", estilo:"cacheado", roupa:"#9333EA", roupa2:"#EC4899", calca:"#3B2A6B", fem:true, oculos:true},
+  "google-maps":{pele:"#E8B08A", cabelo:"#17110C", estilo:"curto",    roupa:"#7C3AED", roupa2:"#22C8E5", calca:"#2E2A4A"},
+  instagram:    {pele:"#C68863", cabelo:"#831843", estilo:"longo",    roupa:"#EC4899", roupa2:"#F472B6", calca:"#4A1942", fem:true},
+  marketing:    {pele:"#FFDBAC", cabelo:"#78350F", estilo:"ondulado", roupa:"#A21CAF", roupa2:"#EC4899", calca:"#3B2A6B", fem:true},
+  sites:        {pele:"#8D5524", cabelo:"#0F0C0A", estilo:"espetado", roupa:"#155E75", roupa2:"#22C8E5", calca:"#1E293B", hoodie:true},
+  automacao:    {pele:"#F1C27D", cabelo:"#92400E", estilo:"cacheado", roupa:"#164E63", roupa2:"#22C8E5", calca:"#233044", hoodie:true, oculos:true},
+  projetos:     {pele:"#E8B08A", cabelo:"#2E2A26", estilo:"coque",    roupa:"#37278A", roupa2:"#22C8E5", calca:"#2A2745", fem:true},
+  catalogos:    {pele:"#A0663A", cabelo:"#1C130C", estilo:"longo",    roupa:"#0E7490", roupa2:"#22C8E5", calca:"#2E2A4A", fem:true},
+  designer:     {pele:"#FFDBAC", cabelo:"#6D28D9", estilo:"franja",   roupa:"#7C3AED", roupa2:"#EC4899", calca:"#33265E", fem:true},
+  qa:           {pele:"#C68863", cabelo:"#241A14", estilo:"curto",    roupa:"#1E3A5F", roupa2:"#22C8E5", calca:"#232038", oculos:true},
+  entrega:      {pele:"#8D5524", cabelo:"#100B08", estilo:"raspado",  roupa:"#155E75", roupa2:"#67E8F9", calca:"#26314A", barba:true},
+  suporte:      {pele:"#F1C27D", cabelo:"#451A03", estilo:"ondulado", roupa:"#0369A1", roupa2:"#22C8E5", calca:"#2E2A4A", fem:true, headset:true}
+};
+const APARENCIA_PADRAO = {pele:"#E8B08A", cabelo:"#241A14", estilo:"curto", roupa:"#37278A", roupa2:"#A78BFA", calca:"#2A2745"};
+function sombraCor(hex, f) { // escurece/clareia um hex
+  const n = parseInt(hex.slice(1), 16);
+  const c = (v) => Math.max(0, Math.min(255, Math.round(v * f)));
+  return "#" + [c(n >> 16 & 255), c(n >> 8 & 255), c(n & 255)].map((v) => v.toString(16).padStart(2, "0")).join("");
+}
+function cabeloSVG(a) {
+  const cor = a.cabelo, claro = sombraCor(cor, 1.45);
+  switch (a.estilo) {
+    case "bone": return `
+      <path d="M31 34 Q30 14 50 13 Q70 14 69 34 L66 30 Q50 24 34 30 Z" fill="${cor}"/>
+      <path d="M36 22 L33 10 L42 18 L44 7 L50 16 L57 7 L59 18 L67 11 L64 23 Q50 16 36 22Z" fill="${cor}"/>
+      <path d="M27 31 Q50 21 73 31 Q74 36 68 36 Q50 29 32 36 Q26 36 27 31Z" fill="#14101F"/>
+      <path d="M30 30 Q50 21 70 30 L69 25 Q50 16 31 25Z" fill="#1E1B2E"/>
+      <rect x="46" y="17" width="8" height="6" rx="2" fill="#EC4899"/>`;
+    case "espetado": return `
+      <path d="M30 38 Q27 18 40 14 L38 7 L46 13 L50 5 L55 13 L63 7 L61 15 Q73 20 70 38 Q68 26 58 23 Q44 20 35 26 Q31 30 30 38Z" fill="${cor}"/>
+      <path d="M40 16 L46 11 L50 16 L56 11" stroke="${claro}" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+    case "cacheado": return `
+      ${[[34,26,9],[42,18,10],[52,15,10],[62,19,9],[67,28,8],[30,35,7],[70,36,7],[46,22,9],[58,24,8]].map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${cor}"/>`).join("")}
+      ${[[40,18,3],[54,14,3],[63,22,2.6]].map(([x,y,r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${claro}" opacity=".8"/>`).join("")}`;
+    case "longo": return `
+      <path d="M28 78 Q24 30 38 16 Q50 8 62 16 Q76 30 72 78 Q68 84 63 78 Q66 44 62 30 Q50 22 38 30 Q34 44 37 78 Q32 84 28 78Z" fill="${cor}"/>
+      <path d="M34 24 Q42 14 54 15" stroke="${claro}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>
+      <path d="M31 44 Q30 62 33 74 M69 44 Q70 62 67 74" stroke="${claro}" stroke-width="2" fill="none" opacity=".55"/>`;
+    case "coque": return `
+      <circle cx="50" cy="9" r="8.5" fill="${cor}"/><circle cx="47" cy="6" r="3" fill="${claro}"/>
+      <path d="M30 40 Q28 16 50 14 Q72 16 70 40 Q66 25 50 24 Q34 25 30 40Z" fill="${cor}"/>
+      <path d="M36 22 Q46 15 58 18" stroke="${claro}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+    case "franja": return `
+      <path d="M29 44 Q26 15 50 13 Q74 15 71 44 L66 34 Q60 42 52 33 Q44 42 36 33 Q31 38 29 44Z" fill="${cor}"/>
+      <path d="M34 22 Q46 14 60 19" stroke="${claro}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>`;
+    case "ondulado": return `
+      <path d="M28 52 Q24 22 40 14 Q50 9 60 14 Q76 22 72 52 Q70 62 64 56 Q68 38 62 28 Q50 20 38 28 Q32 38 36 56 Q30 62 28 52Z" fill="${cor}"/>
+      <path d="M34 26 Q40 15 52 14 M63 24 Q68 32 67 44" stroke="${claro}" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".8"/>`;
+    case "raspado": return `<path d="M31 36 Q32 16 50 15 Q68 16 69 36 Q64 22 50 21 Q36 22 31 36Z" fill="${cor}" opacity=".92"/>`;
+    default: return `
+      <path d="M30 38 Q29 15 50 14 Q71 15 70 38 Q67 24 54 22 Q38 21 33 29 Q31 33 30 38Z" fill="${cor}"/>
+      <path d="M37 21 Q48 15 60 19" stroke="${claro}" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".8"/>`;
+  }
+}
+function boneco(agente, atraso, sentado) {
+  const a = APARENCIA[agente.id] || APARENCIA_PADRAO;
+  const uid = agente.id.replace(/[^a-z0-9]/gi, "");
+  const peleEsc = sombraCor(a.pele, 0.82), peleCla = sombraCor(a.pele, 1.14);
+  const roupaEsc = sombraCor(a.roupa, 0.72);
+  const executiva = agente.sala === "Sala Executiva";
+  const gravata = executiva ? `<path d="M47 66 L53 66 L51.5 72 L53 84 L50 88 L47 84 L48.5 72Z" fill="#EC4899"/><rect x="46.6" y="63.5" width="6.8" height="4.6" rx="1.4" fill="#DB2777"/>` : "";
+  const camisa = executiva || agente.sala === "Comercial"
+    ? `<path d="M41 62 L50 76 L59 62 L55 60 L50 66 L45 60Z" fill="#FFFFFF"/>${gravata}`
+    : a.hoodie
+      ? `<path d="M40 62 Q50 72 60 62 L57 58 Q50 64 43 58Z" fill="${roupaEsc}"/><path d="M45 66 L44 74 M55 66 L56 74" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="44" cy="75" r="1.7" fill="#fff"/><circle cx="56" cy="75" r="1.7" fill="#fff"/><path d="M39 90 L61 90 L58 99 L42 99Z" fill="${roupaEsc}" opacity=".75"/>`
+      : `<path d="M41 61 Q50 70 59 61 L56 58 Q50 63 44 58Z" fill="${sombraCor(a.roupa2, 1.05)}"/><circle cx="50" cy="74" r="2.1" fill="#fff" opacity=".9"/><circle cx="50" cy="82" r="2.1" fill="#fff" opacity=".75"/>`;
+  const barba = a.barba ? `<path d="M35 46 Q36 60 50 62 Q64 60 65 46 Q63 57 56 58 Q50 55 44 58 Q37 57 35 46Z" fill="${a.cabelo}" opacity=".94"/>` : "";
+  const oculos = a.oculos ? `<g stroke="#1E1B2E" stroke-width="2" fill="rgba(255,255,255,.14)"><rect x="34" y="37" width="13" height="10" rx="3.4"/><rect x="53" y="37" width="13" height="10" rx="3.4"/><path d="M47 41 Q50 39 53 41" fill="none"/></g>` : "";
+  const headset = a.headset ? `<path d="M31 40 Q31 20 50 19 Q69 20 69 40" stroke="#150F38" stroke-width="3.4" fill="none"/><rect x="27.5" y="38" width="7" height="13" rx="3.4" fill="#150F38"/><rect x="65.5" y="38" width="7" height="13" rx="3.4" fill="#150F38"/><path d="M31 50 Q33 58 43 58" stroke="#150F38" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="44.5" cy="58" r="2.6" fill="#22C8E5"/>` : "";
+  const brinco = a.fem ? `<circle cx="31.5" cy="47" r="1.9" fill="#22C8E5"/><circle cx="68.5" cy="47" r="1.9" fill="#22C8E5"/>` : "";
+  return `<svg viewBox="0 0 100 124" role="img" aria-label="${esc(agente.nome)}">
+  <defs>
+    <linearGradient id="p${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${peleCla}"/><stop offset="1" stop-color="${a.pele}"/></linearGradient>
+    <linearGradient id="r${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a.roupa2}"/><stop offset=".55" stop-color="${a.roupa}"/><stop offset="1" stop-color="${roupaEsc}"/></linearGradient>
+  </defs>
+  <ellipse cx="50" cy="118" rx="27" ry="5.2" fill="rgba(21,15,56,.22)"/>
+  <g class="corpo" style="animation-delay:${(atraso || 0) * 0.37}s">
+    ${sentado ? `
+    <path d="M34 94 L66 94 L70 104 L58 106 L57 114 L47 114 L46 106 L30 104Z" fill="${a.calca}"/>
+    <path d="M34 94 L66 94 L67 99 L33 99Z" fill="rgba(255,255,255,.12)"/>
+    <path d="M40 114 Q39 119 45 119 L53 119 Q54 114 50 113 L43 113 Q40 113 40 114Z" fill="#1E1B2E"/>
+    <rect x="40" y="117.4" width="13" height="2" rx="1" fill="#fff"/>` : `
+    <path d="M38 96 L36 112 L46 112 L48.6 99 L51.4 99 L54 112 L64 112 L62 96Z" fill="${a.calca}"/>
+    <path d="M38 96 L36 112 L40 112 L41 97Z M62 96 L64 112 L60 112 L59 97Z" fill="rgba(255,255,255,.10)"/>
+    <path d="M33 112 Q32 118 39 118 L47 118 Q48 112 44 111 L36 111 Q33 111 33 112Z" fill="#1E1B2E"/>
+    <path d="M53 111 Q52 118 59 118 L67 118 Q68 111 63 111Z" fill="#1E1B2E"/>
+    <rect x="33" y="116.4" width="14" height="2.2" rx="1.1" fill="#fff"/><rect x="53" y="116.4" width="15" height="2.2" rx="1.1" fill="#fff"/>`}
+    ${sentado ? `
+    <g class="braco braco-e"><path d="M34 66 Q26 76 32 86 L44 90 L45 82 L37 78 Q34 72 38 66Z" fill="url(#r${uid})"/><circle cx="46" cy="90" r="4.4" fill="${a.pele}"/></g>
+    <g class="braco braco-d"><path d="M66 66 Q74 76 68 86 L56 90 L55 82 L63 78 Q66 72 62 66Z" fill="url(#r${uid})"/><circle cx="54" cy="90" r="4.4" fill="${a.pele}"/></g>` : `
+    <g class="braco braco-e"><path d="M32 68 Q24 74 25 88 Q26 96 31 95 L36 80Z" fill="url(#r${uid})"/><circle cx="29" cy="96" r="4.6" fill="${a.pele}"/></g>
+    <g class="braco braco-d"><path d="M68 68 Q76 74 75 88 Q74 96 69 95 L64 80Z" fill="url(#r${uid})"/><circle cx="71" cy="96" r="4.6" fill="${a.pele}"/></g>`}
+    <path d="M36 60 Q50 54 64 60 L66 98 Q50 103 34 98Z" fill="url(#r${uid})"/>
+    <path d="M36 60 Q40 57 44 56 L42 100 Q37 99 34 98Z" fill="rgba(255,255,255,.13)"/>
+    ${camisa}
+    <rect x="58" y="80" width="7.5" height="5" rx="1.4" fill="#22C8E5"/>
+    <rect x="44" y="52" width="12" height="11" rx="4" fill="${peleEsc}"/>
+    <circle cx="31.5" cy="42" r="4.4" fill="${a.pele}"/><circle cx="68.5" cy="42" r="4.4" fill="${a.pele}"/>
+    <path d="M32 34 Q32 15 50 14 Q68 15 68 34 Q68 52 58 59 Q50 63 42 59 Q32 52 32 34Z" fill="url(#p${uid})"/>
+    ${barba}
+    <ellipse cx="39" cy="49" rx="4.6" ry="2.7" fill="#EC4899" opacity=".20"/>
+    <ellipse cx="61" cy="49" rx="4.6" ry="2.7" fill="#EC4899" opacity=".20"/>
+    <path d="M36.5 36.5 Q40.5 34.6 44.5 36.2 M55.5 36.2 Q59.5 34.6 63.5 36.5" stroke="${a.cabelo}" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="40.5" cy="41.5" rx="3.5" ry="4.1" fill="#fff"/><ellipse cx="59.5" cy="41.5" rx="3.5" ry="4.1" fill="#fff"/>
+    <circle cx="40.8" cy="42" r="2.15" fill="#2A1A12"/><circle cx="59.8" cy="42" r="2.15" fill="#2A1A12"/>
+    <circle cx="41.6" cy="41.1" r=".85" fill="#fff"/><circle cx="60.6" cy="41.1" r=".85" fill="#fff"/>
+    <path d="M50 43 Q48.6 48 50.6 49.4" stroke="${peleEsc}" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path d="M44.5 53 Q50 57.4 55.5 53" stroke="#8A3B2E" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+    <path d="M46.5 54.6 Q50 56.8 53.5 54.6 Q50 58.6 46.5 54.6Z" fill="#fff"/>
+    ${cabeloSVG(a)}${brinco}${oculos}${headset}
+  </g></svg>`;
+}
+
+// ------------------------------------------------------- salas mobiliadas
+// Cenário SVG por sala: parede, janela com luz, piso em perspectiva,
+// mesas com monitor, cadeiras, plantas, luminárias e decoração do setor.
+function planta(x, y, s) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <ellipse cx="0" cy="34" rx="17" ry="4" fill="rgba(21,15,56,.18)"/>
+    <path d="M-11 12 L11 12 L8 34 L-8 34Z" fill="#7C3AED"/><path d="M-11 12 L11 12 L10 19 L-10 19Z" fill="#A78BFA"/>
+    ${[[-13,-16,-24],[0,-26,0],[13,-16,24],[-7,-22,-12],[8,-23,13]].map(([dx,dy,r]) =>
+      `<path d="M0 12 Q${dx} ${dy + 14} ${dx + r / 3} ${dy}" stroke="#15803D" stroke-width="4.6" fill="none" stroke-linecap="round"/><ellipse cx="${dx + r / 3}" cy="${dy}" rx="6.4" ry="3.6" fill="#22C55E" transform="rotate(${r} ${dx + r / 3} ${dy})"/>`).join("")}
+  </g>`;
+}
+function mesaMonitor(x, y, s, tela) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <ellipse cx="0" cy="46" rx="58" ry="8" fill="rgba(21,15,56,.16)"/>
+    <path d="M-52 18 L52 18 L60 30 L-60 30Z" fill="#8B6F4E"/><path d="M-60 30 L60 30 L60 35 L-60 35Z" fill="#6E5639"/>
+    <rect x="-54" y="35" width="6" height="12" fill="#4A3826"/><rect x="48" y="35" width="6" height="12" fill="#4A3826"/>
+    <rect x="-27" y="-26" width="54" height="36" rx="4" fill="#150F38"/>
+    <rect x="-23.5" y="-22.5" width="47" height="29" rx="2.4" fill="${tela}"/>
+    <rect x="-19" y="-18" width="22" height="3.4" rx="1.7" fill="#fff" opacity=".9"/>
+    <rect x="-19" y="-11" width="33" height="2.6" rx="1.3" fill="#fff" opacity=".55"/>
+    <rect x="-19" y="-5" width="27" height="2.6" rx="1.3" fill="#fff" opacity=".4"/>
+    <path d="M8 3 L15 -4 L20 0 L26 -8" stroke="#22C8E5" stroke-width="2.4" fill="none" stroke-linecap="round" transform="translate(-8 2)"/>
+    <rect x="-3" y="10" width="6" height="7" fill="#2A2745"/><rect x="-13" y="16.4" width="26" height="3" rx="1.5" fill="#2A2745"/>
+    <rect x="-24" y="20" width="40" height="6" rx="2.4" fill="#EDE9FE"/>
+    <rect x="30" y="14" width="9" height="10" rx="2" fill="#EC4899"/><path d="M39 17 Q44 19 39 22" stroke="#EC4899" stroke-width="2.2" fill="none"/>
+    <circle cx="-40" cy="16" r="6" fill="#22C55E"/><path d="M-40 20 L-40 12 M-40 15 Q-46 10 -47 5 M-40 14 Q-34 9 -33 4" stroke="#15803D" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  </g>`;
+}
+function cadeira(x, y, s, cor) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <ellipse cx="0" cy="42" rx="24" ry="5" fill="rgba(21,15,56,.16)"/>
+    <rect x="-17" y="-26" width="34" height="38" rx="10" fill="${cor}"/>
+    <rect x="-12" y="-21" width="24" height="28" rx="7" fill="rgba(255,255,255,.16)"/>
+    <rect x="-19" y="11" width="38" height="9" rx="4.4" fill="${sombraCor(cor, 0.8)}"/>
+    <rect x="-2.4" y="20" width="4.8" height="14" fill="#3A3654"/>
+    <path d="M-15 40 L0 33 L15 40" stroke="#3A3654" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <circle cx="-16" cy="42" r="3.4" fill="#1E1B2E"/><circle cx="16" cy="42" r="3.4" fill="#1E1B2E"/>
+  </g>`;
+}
+function luminaria(x, cor) {
+  return `<g><line x1="${x}" y1="-60" x2="${x}" y2="34" stroke="#3A3654" stroke-width="2.4"/>
+    <path d="M${x - 17} 52 L${x - 8} 33 L${x + 8} 33 L${x + 17} 52Z" fill="${cor}"/>
+    <ellipse cx="${x}" cy="53" rx="17" ry="3.6" fill="#FDE68A"/>
+    <polygon points="${x - 16},55 ${x + 16},55 ${x + 44},150 ${x - 44},150" fill="#FDE68A" opacity=".10"/></g>`;
+}
+function janela(x, y, w, h) {
+  return `<g>
+    <rect x="${x - 5}" y="${y - 5}" width="${w + 10}" height="${h + 10}" rx="9" fill="#FFFFFF"/>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="url(#ceu)"/>
+    <circle cx="${x + w * 0.76}" cy="${y + h * 0.26}" r="${h * 0.15}" fill="#FDE68A"/>
+    <ellipse cx="${x + w * 0.3}" cy="${y + h * 0.3}" rx="${w * 0.17}" ry="${h * 0.09}" fill="#fff" opacity=".92"/>
+    <ellipse cx="${x + w * 0.58}" cy="${y + h * 0.48}" rx="${w * 0.14}" ry="${h * 0.075}" fill="#fff" opacity=".8"/>
+    <path d="M${x} ${y + h} L${x + w * 0.34} ${y + h * 0.62} L${x + w * 0.58} ${y + h}Z" fill="#A78BFA" opacity=".55"/>
+    <path d="M${x + w * 0.45} ${y + h} L${x + w * 0.74} ${y + h * 0.7} L${x + w} ${y + h}Z" fill="#37278A" opacity=".4"/>
+    <line x1="${x + w / 2}" y1="${y}" x2="${x + w / 2}" y2="${y + h}" stroke="#fff" stroke-width="4"/>
+    <line x1="${x}" y1="${y + h / 2}" x2="${x + w}" y2="${y + h / 2}" stroke="#fff" stroke-width="4"/>
+    <polygon points="${x},${y + h} ${x + w},${y + h} ${x + w + 66},238 ${x + 18},238" fill="#FDE68A" opacity=".12"/>
+  </g>`;
+}
+function quadro(x, y, w, h, titulo) {
+  return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="#fff" stroke="#C9BFF2" stroke-width="3"/>
+    <text x="${x + 11}" y="${y + 19}" font-size="11" font-weight="800" fill="#37278A" font-family="system-ui">${titulo}</text>
+    <path d="M${x + 12} ${y + h - 14} L${x + w * 0.36} ${y + h * 0.58} L${x + w * 0.56} ${y + h * 0.7} L${x + w - 14} ${y + 30}" stroke="#EC4899" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+    <circle cx="${x + w - 14}" cy="${y + 30}" r="4.4" fill="#22C8E5"/>
+    <rect x="${x + 12}" y="${y + 27}" width="${w * 0.42}" height="4.6" rx="2.3" fill="#DDD6FE"/>
+    <rect x="${x + 12}" y="${y + 37}" width="${w * 0.3}" height="4.6" rx="2.3" fill="#EDE9FE"/></g>`;
+}
+function estante(x, y) {
+  const livros = ["#EC4899","#22C8E5","#A78BFA","#37278A","#F59E0B","#22C55E","#DB2777","#6D28D9"];
+  let g = `<g><rect x="${x}" y="${y}" width="86" height="118" rx="6" fill="#5B4632"/>`;
+  for (let prateleira = 0; prateleira < 3; prateleira++) {
+    const py = y + 8 + prateleira * 38;
+    g += `<rect x="${x + 6}" y="${py + 27}" width="74" height="5" fill="#3E2F21"/>`;
+    let lx = x + 10;
+    for (let i = 0; i < 6; i++) {
+      const larg = 8 + ((i * 7 + prateleira * 3) % 5), alt = 20 + ((i * 5 + prateleira) % 7);
+      g += `<rect x="${lx}" y="${py + 27 - alt}" width="${larg}" height="${alt}" rx="1.6" fill="${livros[(i + prateleira * 3) % livros.length]}"/>`;
+      lx += larg + 2.4;
+    }
+  }
+  return g + "</g>";
+}
+function sofa(x, y, s, cor) {
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+    <ellipse cx="0" cy="48" rx="86" ry="9" fill="rgba(21,15,56,.16)"/>
+    <rect x="-78" y="-30" width="156" height="52" rx="17" fill="${cor}"/>
+    <rect x="-66" y="-20" width="60" height="38" rx="12" fill="rgba(255,255,255,.15)"/>
+    <rect x="6" y="-20" width="60" height="38" rx="12" fill="rgba(255,255,255,.15)"/>
+    <rect x="-84" y="-8" width="24" height="42" rx="11" fill="${sombraCor(cor, 0.85)}"/>
+    <rect x="60" y="-8" width="24" height="42" rx="11" fill="${sombraCor(cor, 0.85)}"/>
+    <rect x="-58" y="16" width="116" height="20" rx="9" fill="${sombraCor(cor, 1.12)}"/>
+    <rect x="-40" y="-8" width="30" height="30" rx="8" fill="#EC4899" transform="rotate(-7 -25 7)"/>
+    <rect x="14" y="-8" width="30" height="30" rx="8" fill="#22C8E5" transform="rotate(7 29 7)"/>
+    <rect x="-66" y="36" width="8" height="11" fill="#3A3654"/><rect x="58" y="36" width="8" height="11" fill="#3A3654"/>
+  </g>`;
+}
+const SALAS = [
+  {nome: "Sala Executiva", classe: "larga", parede: ["#E9E2FC", "#D8CBF7"], piso: "#B99B78", tapete: "#37278A", notaVazia: ""},
+  {nome: "Comercial", classe: "", parede: ["#F3E8FF", "#E4D5FB"], piso: "#C2A37F", tapete: "#7C3AED", notaVazia: ""},
+  {nome: "Marketing", classe: "", parede: ["#FDE7F3", "#F9CFE6"], piso: "#BE9F7C", tapete: "#EC4899", notaVazia: ""},
+  {nome: "Operacional", classe: "larga", parede: ["#E0F5FB", "#C4EAF6"], piso: "#B99B78", tapete: "#0E7490", notaVazia: ""},
+  {nome: "Tecnológico", classe: "", parede: ["#E2E8F8", "#CBD7F2"], piso: "#A98F6E", tapete: "#155E75", notaVazia: ""},
+  {nome: "Reunião", classe: "", parede: ["#EFE9FD", "#DCD0F8"], piso: "#C2A37F", tapete: "#6D28D9", notaVazia: "Mesa pronta — chame a reunião geral"},
+  {nome: "Descanso", classe: "", parede: ["#FFF3E0", "#FBE3C2"], piso: "#C8A87F", tapete: "#F59E0B", notaVazia: ""}
+];
+function cenario(sala) {
+  const uid = sala.nome.replace(/[^a-z]/gi, "");
+  let moveis = "";
+  if (sala.nome === "Sala Executiva") {
+    moveis = janela(36, 52, 128, 104) + quadro(486, 56, 128, 92, "META R$ 500") +
+      `<g><rect x="272" y="48" width="96" height="96" rx="14" fill="#150F38"/><image href="/assets/simbolo.png" x="282" y="58" width="76" height="76" rx="10"/></g>` +
+      estante(640, 66) + mesaMonitor(190, 196, 1.06, "#37278A") + mesaMonitor(452, 196, 1.06, "#6D28D9") +
+      cadeira(120, 214, 0.92, "#37278A") + cadeira(528, 214, 0.92, "#4C1D95") +
+      planta(706, 196, 1.05) + planta(58, 206, 0.9) + luminaria(210, "#37278A") + luminaria(560, "#37278A");
+  } else if (sala.nome === "Comercial") {
+    moveis = janela(288, 50, 118, 98) + quadro(34, 56, 132, 90, "FUNIL DE VENDAS") +
+      mesaMonitor(128, 198, 0.98, "#7C3AED") + mesaMonitor(336, 198, 0.98, "#DB2777") +
+      cadeira(66, 216, 0.88, "#6D28D9") + cadeira(398, 216, 0.88, "#9333EA") +
+      planta(448, 204, 0.92) + luminaria(150, "#7C3AED") + luminaria(340, "#EC4899");
+  } else if (sala.nome === "Marketing") {
+    moveis = janela(36, 52, 116, 98) + quadro(300, 54, 138, 92, "@XTHYEL") +
+      `<g>${[0,1,2].map((i) => `<rect x="${196 + i * 30}" y="${66 + (i % 2) * 12}" width="24" height="34" rx="4" fill="${["#A78BFA","#EC4899","#22C8E5"][i]}" transform="rotate(${[-5,3,-2][i]} ${208 + i * 30} 84)"/><circle cx="${208 + i * 30}" cy="${80 + (i % 2) * 12}" r="5.4" fill="#fff" opacity=".85"/>`).join("")}</g>` +
+      mesaMonitor(150, 198, 0.98, "#EC4899") + mesaMonitor(352, 198, 0.98, "#A21CAF") +
+      cadeira(88, 216, 0.88, "#DB2777") + cadeira(414, 216, 0.88, "#9333EA") +
+      planta(462, 204, 0.92) + luminaria(170, "#EC4899") + luminaria(360, "#A78BFA");
+  } else if (sala.nome === "Operacional") {
+    moveis = janela(560, 50, 132, 102) + quadro(44, 56, 140, 92, "ENTREGAS + QA") + estante(226, 66) +
+      mesaMonitor(150, 198, 1.0, "#0E7490") + mesaMonitor(392, 198, 1.0, "#37278A") + mesaMonitor(628, 198, 1.0, "#155E75") +
+      cadeira(84, 216, 0.88, "#0E7490") + cadeira(700, 216, 0.88, "#155E75") +
+      planta(330, 206, 0.9) + luminaria(190, "#0E7490") + luminaria(520, "#22C8E5");
+  } else if (sala.nome === "Tecnológico") {
+    moveis = `<g><rect x="36" y="50" width="176" height="104" rx="10" fill="#150F38"/>
+      ${[0,1,2,3,4,5].map((i) => `<rect x="52" y="${66 + i * 14}" width="${[88,128,66,112,80,52][i]}" height="6" rx="3" fill="${["#22C8E5","#A78BFA","#EC4899","#67E8F9","#FDE68A","#22C55E"][i]}" opacity=".9"/>`).join("")}
+      <circle cx="52" cy="60" r="3.6" fill="#F43F5E"/><circle cx="64" cy="60" r="3.6" fill="#F59E0B"/><circle cx="76" cy="60" r="3.6" fill="#22C55E"/></g>` +
+      janela(316, 52, 112, 96) +
+      mesaMonitor(140, 198, 0.98, "#155E75") + mesaMonitor(348, 198, 0.98, "#1E3A5F") +
+      cadeira(78, 216, 0.88, "#164E63") + cadeira(412, 216, 0.88, "#155E75") +
+      planta(458, 204, 0.9) + luminaria(160, "#155E75") + luminaria(350, "#37278A");
+  } else if (sala.nome === "Reunião") {
+    moveis = janela(36, 52, 112, 96) + quadro(292, 52, 150, 94, "PAUTA DO DIA") +
+      `<g><ellipse cx="250" cy="232" rx="168" ry="30" fill="rgba(21,15,56,.16)"/>
+       <path d="M96 206 Q250 178 404 206 Q410 232 372 242 Q250 258 128 242 Q90 232 96 206Z" fill="#8B6F4E"/>
+       <path d="M104 204 Q250 180 396 204 Q392 220 356 228 Q250 242 144 228 Q108 220 104 204Z" fill="#A8845C"/>
+       <rect x="196" y="198" width="46" height="30" rx="4" fill="#150F38" transform="rotate(-4 219 213)"/>
+       <rect x="200" y="202" width="38" height="22" rx="2.4" fill="#37278A" transform="rotate(-4 219 213)"/>
+       <rect x="272" y="202" width="34" height="24" rx="3" fill="#fff" transform="rotate(5 289 214)"/>
+       <rect x="278" y="208" width="22" height="3.4" rx="1.7" fill="#A78BFA" transform="rotate(5 289 214)"/>
+       <rect x="278" y="215" width="16" height="3.4" rx="1.7" fill="#DDD6FE" transform="rotate(5 289 214)"/>
+       <circle cx="250" cy="206" r="10" fill="#22C55E"/><path d="M250 210 L250 196 M250 202 Q242 196 241 190 M250 200 Q258 194 259 188" stroke="#15803D" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>` +
+      cadeira(104, 196, 0.9, "#6D28D9") + cadeira(396, 196, 0.9, "#7C3AED") + cadeira(250, 168, 0.82, "#4C1D95") +
+      planta(462, 202, 0.95) + luminaria(250, "#6D28D9");
+  } else { // Descanso
+    moveis = janela(320, 48, 122, 100) +
+      `<g><circle cx="88" cy="82" r="34" fill="#fff" stroke="#C9BFF2" stroke-width="4"/>
+       <path d="M88 82 L88 60 M88 82 L104 90" stroke="#37278A" stroke-width="4.4" stroke-linecap="round"/>
+       <circle cx="88" cy="82" r="4.6" fill="#EC4899"/></g>` +
+      `<g><rect x="150" y="58" width="104" height="74" rx="8" fill="#150F38"/><rect x="157" y="65" width="90" height="60" rx="4" fill="#37278A"/>
+       <path d="M188 82 L218 95 L188 108Z" fill="#fff"/><rect x="196" y="132" width="12" height="10" fill="#2A2745"/></g>` +
+      sofa(190, 204, 1.02, "#7C3AED") +
+      `<g><ellipse cx="392" cy="238" rx="52" ry="10" fill="rgba(21,15,56,.16)"/>
+       <path d="M352 238 Q346 202 378 194 Q420 186 432 214 Q440 238 414 244 Q378 250 352 238Z" fill="#EC4899"/>
+       <path d="M366 214 Q392 200 416 212" stroke="#F9A8D4" stroke-width="5" fill="none" stroke-linecap="round"/></g>` +
+      planta(52, 202, 1.0) + planta(462, 200, 0.95) + luminaria(150, "#F59E0B") + luminaria(350, "#EC4899");
+  }
+  const largura = sala.classe === "larga" ? 800 : 500;
+  return `<svg class="cenario" viewBox="0 0 ${largura} 380" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+    <defs>
+      <linearGradient id="parede${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sala.parede[0]}"/><stop offset="1" stop-color="${sala.parede[1]}"/></linearGradient>
+      <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BAE6FD"/><stop offset="1" stop-color="#E0F2FE"/></linearGradient>
+      <linearGradient id="piso${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sombraCor(sala.piso, 1.12)}"/><stop offset="1" stop-color="${sombraCor(sala.piso, 0.82)}"/></linearGradient>
+    </defs>
+    <rect width="${largura}" height="256" fill="url(#parede${uid})"/>
+    <rect y="248" width="${largura}" height="9" fill="rgba(255,255,255,.65)"/>
+    <polygon points="0,257 ${largura},257 ${largura},380 0,380" fill="url(#piso${uid})"/>
+    ${[0.12,0.3,0.5,0.7,0.88].map((f) => `<line x1="${largura * f}" y1="257" x2="${largura * (f + (f - 0.5) * 0.55)}" y2="380" stroke="rgba(90,64,40,.28)" stroke-width="2.4"/>`).join("")}
+    ${[286,316,348].map((y) => `<line x1="0" y1="${y}" x2="${largura}" y2="${y}" stroke="rgba(90,64,40,.18)" stroke-width="2"/>`).join("")}
+    <ellipse cx="${largura / 2}" cy="350" rx="${largura * 0.34}" ry="25" fill="${sala.tapete}" opacity=".30"/>
+    <ellipse cx="${largura / 2}" cy="350" rx="${largura * 0.27}" ry="18" fill="${sala.tapete}" opacity=".22"/>
+    <g transform="translate(0 60)">${moveis}</g>
+  </svg>`;
+}
+
+// ------------------------------------------------------------------ telas
+function renderAprovacoes() {
+  const pendentes = estado.aprovacoes.filter((a) => a.status === "pendente");
+  const emTriagem = estado.aprovacoes.filter((a) => String(a.status).startsWith("triagem"));
+  const naEtapa = (st) => estado.aprovacoes.filter((a) => a.status === st).length;
+  const etapaNome = {triagem_ceo: "CEO", triagem_coo: "COO", triagem: "Thyelzin"};
+  const tarefas = (estado.tarefas || []).filter((t) => t.status === "para_executar");
+  const aguardando = estado.aprovacoes.filter((a) => a.status === "aprovado_aguardando");
+  const historicoTriagem = (estado.historicoAprovacoes || []).filter((a) => a.triagem).slice(0, 8);
+  let h = `<h2><span class="risco"></span> Aprovações do chefe ${pendentes.length ? `<span style="background:#EC4899;color:#fff;border-radius:999px;padding:2px 10px;font-size:13px">${pendentes.length} esperando você</span>` : ""}</h2>
+  <div class="fluxo" aria-label="Hierarquia: CEO, COO, Thyelzin e só depois o chefe">
+    <span class="etapa">CEO <b>${naEtapa("triagem_ceo")}</b></span><span class="seta">→</span>
+    <span class="etapa">COO <b>${naEtapa("triagem_coo")}</b></span><span class="seta">→</span>
+    <span class="etapa">Thyelzin <b>${naEtapa("triagem")}</b></span><span class="seta">→</span>
+    <span class="etapa">Chefe <b>${pendentes.length}</b></span>
+  </div>
+  <p class="sub">A decisão sobe CEO → COO → Thyelzin e só chega em você, chefe, se o Thyelzin não conseguir resolver. Se ele resolve, passa pra baixo pra equipe executar.</p>`;
+  if (estado.pedidoReuniao) {
+    h += `<div class="aguardando"><div class="ok">◷</div><div><b>Reunião geral pedida</b><p>“${esc(estado.pedidoReuniao.tema)}” — a equipe executa e posta a ata aqui. Pedido em ${dataBR(estado.pedidoReuniao.pedidoEm)}.</p></div></div>`;
+  }
+  if (!pendentes.length) h += `<p class="vazio">Nenhuma decisão esperando você agora, chefe. Só sobe o que o Thyelzin não resolver.</p>`;
+  h += pendentes.map((a) => `<article class="pedido">
+      <div class="resp">Pedido de ${esc(rotuloAgente(a.responsavel))} · subiu CEO → COO → Thyelzin · ${dataBR(a.criadoEm)}</div>
+      <h3>${esc(a.titulo)}</h3><p>${esc(a.descricao)}</p>
+      ${a.triagem && a.triagem.orientacao ? `<p><b>Thyelzin:</b> ${esc(a.triagem.orientacao)}</p>` : ""}
+      <div class="botoes">
+        <button class="btn-aprovar" data-decidir="${esc(a.id)}" data-decisao="aprovar" type="button">✓ Aprovar</button>
+        <button class="btn-recusar" data-decidir="${esc(a.id)}" data-decisao="recusar" type="button">✕ Recusar</button>
+      </div></article>`).join("");
+  if (emTriagem.length) {
+    h += `<p class="sub" style="margin-top:16px;font-weight:800;color:var(--indigo)">Na escalada CEO → COO → Thyelzin — ainda não é decisão sua, chefe:</p>`;
+    h += emTriagem.map((a) => `<div class="triagem-item"><div class="selo">${esc((etapaNome[a.status] || "T")[0])}</div><div>
+      <b>${esc(a.titulo)}</b><p>Pedido de ${esc(rotuloAgente(a.responsavel))} · ${dataBR(a.criadoEm)} — agora com ${esc(etapaNome[a.status] || "Thyelzin")}.</p>
+      ${a.descricao ? `<p>${esc(a.descricao)}</p>` : ""}</div></div>`).join("");
+  }
+  if (aguardando.length) {
+    h += `<p class="sub" style="margin-top:16px;font-weight:800;color:var(--indigo)">Já aprovado por você — aguardando execução/limite (não precisa aprovar de novo):</p>`;
+    h += aguardando.map((a) => `<div class="aguardando"><div class="ok">✓</div><div>
+      <b>${esc(a.titulo)}</b><p>${esc(a.decisaoNota || a.descricao)}</p></div></div>`).join("");
+  }
+  if (tarefas.length) {
+    h += `<p class="sub" style="margin-top:16px;font-weight:800;color:var(--indigo)">Voltou pra baixo — tarefa pra equipe executar:</p>`;
+    h += tarefas.map((t) => `<div class="triagem-item"><div class="selo">↓</div><div>
+      <b>${esc(t.titulo)}</b><p>Para ${esc(rotuloAgente(t.responsavel))} executar · ${dataBR(t.criadoEm)}</p>
+      ${t.orientacao ? `<p class="orientacao"><b>Orientação:</b> ${esc(t.orientacao)}</p>` : ""}</div></div>`).join("");
+  }
+  if (historicoTriagem.length) {
+    const rotulo = {subir: "subiu ao chefe", resolver: "resolvido e passado pra baixo pra equipe executar", devolver: "devolvido à equipe com orientação"};
+    h += `<p class="sub" style="margin-top:16px;font-weight:800;color:var(--indigo)">Histórico da escalada (CEO → COO → Thyelzin):</p>`;
+    h += historicoTriagem.map((a) => `<div class="triagem-item"><div class="selo">${a.triagem.acao === "subir" ? "↑" : a.triagem.acao === "resolver" ? "✓" : "↩"}</div><div>
+      <b>${esc(a.titulo)}</b><p>${esc(a.triagem.por || "Thyelzin")}: ${esc(rotulo[a.triagem.acao] || a.triagem.acao)} · ${dataBR(a.triagem.em)}</p>
+      ${a.triagem.orientacao ? `<p class="orientacao"><b>Orientação do Thyelzin:</b> ${esc(a.triagem.orientacao)}</p>` : ""}</div></div>`).join("");
+  }
+  $("#secAprovacoes").innerHTML = h;
+  document.querySelectorAll("[data-decidir]").forEach((b) => b.addEventListener("click", async () => {
+    b.disabled = true;
+    try {
+      const r = await api("/api/aprovacoes/decidir", {method: "POST", body: JSON.stringify({id: b.dataset.decidir, decisao: b.dataset.decisao})});
+      estado = r.estado; render();
+      toast(b.dataset.decisao === "aprovar" ? "Aprovado, chefe. A equipe já foi avisada no registro." : "Recusado e registrado, chefe.");
+    } catch (e) { toast(e.message); b.disabled = false; }
+  }));
+}
+function renderIndicadores() {
+  const i = estado.indicadores;
+  const pct = i.meta > 0 ? Math.min(100, Math.round(i.faturado / i.meta * 100)) : 0;
+  const prazo = i.metaData ? new Date(i.metaData + "T12:00:00").toLocaleDateString("pt-BR") : "";
+  $("#secIndicadores").innerHTML = `
+    <div class="meta-topo">
+      <div><h2><span class="risco"></span> Meta da agência</h2>
+      <p class="sub">Meta de ${reais(i.meta)} até ${prazo} · número real, sem enfeite</p></div>
+      <div class="meta-valor">${reais(i.faturado)} <small>de ${reais(i.meta)} · ${pct}%</small></div>
+    </div>
+    <div class="barra" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+    <div class="grade-ind">
+      <div class="ind"><b>${reais(i.recorrente)}</b><span>recorrente / mês</span></div>
+      <div class="ind"><b>${i.comerciosMapeados}</b><span>comércios mapeados Guaraciaba + São Benedito</span></div>
+      <div class="ind"><b>${i.empresasFortaleza}</b><span>empresas de Fortaleza sem site</span></div>
+      <div class="ind"><b>${i.abordagensEnviadas}</b><span>abordagens enviadas</span></div>
+      <div class="ind"><b>${i.carrosseisPublicados}</b><span>carrosséis no @xthyel</span></div>
+      <div class="ind"><b>${estado.agentes.length}</b><span>agentes na equipe</span></div>
+    </div>`;
+}
+const CARGO_CURTO = {
+  ceo: "CEO", coo: "COO", cfo: "CFO", cto: "CTO", fiscal: "Fiscal",
+  qualificacao: "Qualifica\u00adção", sdr: "SDR", copywriter: "Copywriter", closer: "Closer",
+  followup: "Follow-up", inteligencia: "Inteligên\u00adcia", "google-maps": "Google Maps",
+  instagram: "Instagram", marketing: "Marketing", sites: "Sites", automacao: "Automação",
+  projetos: "Projetos", catalogos: "Catálogos", designer: "Designer", qa: "QA",
+  entrega: "Entrega", suporte: "Suporte"
+};
+function rotuloAgente(chave) {
+  const a = estado && estado.agentes.find((x) => x.id === chave || x.nome === chave);
+  return a ? a.nome + " (" + (CARGO_CURTO[a.id] || a.cargo) + ")" : chave;
+}
+// ------------------------------------------------------ movimento no escritório
+// Cada agente tem mesa própria na sala do setor. Trabalhando = sentado
+// digitando. Periodicamente alguns levantam e andam por caminho aleatório
+// (waypoints em curva, com paradas), podendo visitar outros setores e
+// voltar. O Fiscal (Jorge) circula explorando vários setores. Aguardando =
+// área de descanso, café e sofá. Só transform anima; poucos andando por vez.
+const MOV = { agentes: new Map(), salas: new Map(), W: 0, H: 0, agW: 78, agH: 160, raf: 0, timer: 0, iniciado: false };
+const semMovimento = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const CORES_MESA = {"Sala Executiva":"#37278A","Comercial":"#7C3AED","Marketing":"#DB2777","Operacional":"#0E7490","Tecnológico":"#155E75"};
+function mesinhaSVG(cor) {
+  return `<svg viewBox="0 0 110 34" aria-hidden="true">
+    <ellipse cx="55" cy="32" rx="48" ry="3.6" fill="rgba(21,15,56,.18)"/>
+    <path d="M6 10 L104 10 L110 18 L0 18Z" fill="#8B6F4E"/><path d="M0 18 L110 18 L110 22 L0 22Z" fill="#6E5639"/>
+    <rect x="8" y="22" width="6" height="9" fill="#4A3826"/><rect x="96" y="22" width="6" height="9" fill="#4A3826"/>
+    <rect x="34" y="11.4" width="42" height="5.4" rx="2.4" fill="#EDE9FE"/>
+    <rect x="38" y="13.2" width="34" height="1.6" rx=".8" fill="#C9BFF2"/>
+    <rect x="86" y="3" width="9" height="9" rx="2" fill="${cor}"/><path d="M95 5.6 Q100 7.6 95 10.6" stroke="${cor}" stroke-width="2.2" fill="none"/>
+    <circle cx="20" cy="7" r="5" fill="#22C55E"/><path d="M20 11 L20 5 M20 8 Q15 4.4 14 1 M20 7 Q25 3.6 26 0.6" stroke="#15803D" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+function cadeirinhaSVG(cor) {
+  return `<svg viewBox="0 0 80 92" aria-hidden="true">
+    <rect x="14" y="4" width="52" height="56" rx="15" fill="${cor}"/>
+    <rect x="22" y="12" width="36" height="40" rx="10" fill="rgba(255,255,255,.16)"/>
+    <rect x="10" y="58" width="60" height="12" rx="6" fill="${sombraCor(cor, 0.8)}"/>
+    <rect x="37" y="70" width="6" height="13" fill="#3A3654"/>
+    <path d="M18 89 L40 81 L62 89" stroke="#3A3654" stroke-width="4.4" fill="none" stroke-linecap="round"/>
+  </svg>`;
+}
+function renderEscritorio() {
+  const cont = $("#escritorio");
+  const salasHTML = SALAS.map((sala) => {
+    const daSala = estado.agentes.filter((a) => (a.status === "aguardando" ? "Descanso" : a.sala) === sala.nome);
+    return `<section class="sala ${sala.classe}" data-sala="${esc(sala.nome)}" aria-label="${esc(sala.nome)}">
+      ${cenario(sala)}
+      <div class="sala-cab"><span class="placa">${esc(sala.nome)}</span>
+      <span class="contagem">${daSala.length} ${daSala.length === 1 ? "agente aqui" : "agentes aqui"}</span></div>
+      ${sala.notaVazia ? `<div class="sala-vazia">${esc(sala.notaVazia)}</div>` : ""}
+    </section>`;
+  }).join("");
+  const mesas = estado.agentes.map((a) =>
+    `<div class="cadeirinha" data-cadeira="${esc(a.id)}">${cadeirinhaSVG(CORES_MESA[a.sala] || "#37278A")}</div>`).join("");
+  const frentes = estado.agentes.map((a) =>
+    `<div class="mesinha" data-mesa="${esc(a.id)}">${mesinhaSVG(CORES_MESA[a.sala] || "#37278A")}</div>`).join("");
+  const agentes = estado.agentes.map((a, idx) => `
+    <button class="agente" type="button" data-agente="${esc(a.id)}" aria-label="Ficha de ${esc(a.nome)}" title="${esc(a.nome)} · ${esc(a.cargo)}${a.funcao ? " · " + esc(a.funcao) : ""} · ${esc(a.status)}">
+      <span class="boneco-slot">${boneco(a, idx, true)}</span>
+      <span class="nome"><span class="status-dot st-${esc(a.status)}"></span>${esc(a.nome)}</span>
+      <span class="cargo">${esc(CARGO_CURTO[a.id] || a.cargo)}</span>
+    </button>`).join("");
+  cont.innerHTML = salasHTML +
+    `<div class="camada camada-mesas">${mesas}</div>` +
+    `<div class="camada camada-agentes">${agentes}</div>` +
+    `<div class="camada camada-frente">${frentes}</div>`;
+  cont.querySelectorAll("[data-agente]").forEach((b) => b.addEventListener("click", () => abrirFicha(b.dataset.agente)));
+  posicionarEscritorio();
+}
+function medirEscritorio() {
+  const cont = $("#escritorio");
+  const rc = cont.getBoundingClientRect();
+  MOV.W = rc.width; MOV.H = rc.height;
+  MOV.agW = Math.max(60, Math.min(82, rc.width / 14.5));
+  cont.style.setProperty("--agW", MOV.agW + "px");
+  MOV.agH = MOV.agW * 1.24 + 58;
+  MOV.salas.clear();
+  cont.querySelectorAll(".sala").forEach((el) => {
+    const r = el.getBoundingClientRect();
+    MOV.salas.set(el.dataset.sala, { x: r.left - rc.left, y: r.top - rc.top, w: r.width, h: r.height });
+  });
+}
+function mesaDoAgente(a) {
+  const sala = MOV.salas.get(a.sala) || MOV.salas.get("Descanso");
+  const colegas = estado.agentes.filter((x) => x.sala === a.sala);
+  const i = Math.max(0, colegas.findIndex((x) => x.id === a.id));
+  const slot = sala.w / Math.max(1, colegas.length);
+  return { x: sala.x + slot * (i + 0.5) - MOV.agW / 2, y: sala.y + sala.h - MOV.agH - 8, slot };
+}
+function lugarDescanso(a) {
+  const sala = MOV.salas.get("Descanso");
+  const esperando = estado.agentes.filter((x) => x.status === "aguardando");
+  const i = Math.max(0, esperando.findIndex((x) => x.id === a.id));
+  const slot = sala.w / Math.max(1, esperando.length);
+  const fileira = i % 2; // alterna frente/fundo: etiqueta de um não cobre a do vizinho
+  return { x: sala.x + slot * (i + 0.5) - MOV.agW / 2, y: sala.y + sala.h - MOV.agH - 12 - fileira * 40 };
+}
+function aplicarPosicao(m) {
+  m.el.style.transform = `translate3d(${m.x.toFixed(1)}px,${m.y.toFixed(1)}px,0)`;
+  m.el.style.zIndex = 40 + Math.round(m.y / 12); // etiqueta nunca fica atras da mesinha
+}
+function vestir(m, modo) {
+  // modo: sentado (mesa, digitando) | descanso (sofá + café) | andando | parado
+  const sentado = modo === "sentado" || modo === "descanso";
+  if (m.vestido !== sentado) {
+    m.vestido = sentado;
+    m.el.querySelector(".boneco-slot").innerHTML = boneco(m.dados, m.idx, sentado);
+  }
+  m.el.classList.toggle("sentado", modo === "sentado");
+  m.el.classList.toggle("andando", modo === "andando");
+  let cafe = m.el.querySelector(".cafezinho");
+  if (modo === "descanso" && !cafe) {
+    cafe = document.createElement("span");
+    cafe.className = "cafezinho"; cafe.textContent = "☕"; cafe.setAttribute("aria-hidden", "true");
+    m.el.appendChild(cafe);
+  } else if (modo !== "descanso" && cafe) cafe.remove();
+}
+function posicionarEscritorio() {
+  medirEscritorio();
+  const cont = $("#escritorio");
+  estado.agentes.forEach((a, idx) => {
+    const el = cont.querySelector(`[data-agente="${a.id}"]`);
+    let m = MOV.agentes.get(a.id);
+    if (!m) {
+      m = { id: a.id, idx, x: 0, y: 0, modo: "novo", fila: [], seg: null, pausaAte: 0, vestido: null };
+      MOV.agentes.set(a.id, m);
+    }
+    m.el = el; m.dados = a; m.idx = idx;
+    const mesa = mesaDoAgente(a);
+    const cad = cont.querySelector(`[data-cadeira="${a.id}"]`);
+    const frente = cont.querySelector(`[data-mesa="${a.id}"]`);
+    const largMesa = Math.min(mesa.slot * 0.98, MOV.agW * 1.22);
+    cad.style.width = (MOV.agW * 0.84) + "px";
+    cad.style.transform = `translate3d(${mesa.x + MOV.agW * 0.08}px,${mesa.y + MOV.agW * 0.4}px,0)`;
+    frente.style.width = largMesa + "px";
+    frente.style.transform = `translate3d(${mesa.x + (MOV.agW - largMesa) / 2}px,${mesa.y + MOV.agW * 0.82}px,0)`;
+    frente.style.zIndex = 10 + Math.round(mesa.y / 12) + 1;
+    if (m.modo === "novo" || semMovimento()) {
+      const destino = a.id === "fiscal" ? mesa : a.status === "aguardando" ? lugarDescanso(a) : mesa;
+      m.x = destino.x; m.y = destino.y;
+      m.modo = a.status === "aguardando" && a.id !== "fiscal" ? "descanso" : "sentado";
+      m.fila = []; m.seg = null;
+      vestir(m, m.modo);
+    } else if (m.modo === "sentado") {
+      m.x = mesa.x; m.y = mesa.y; vestir(m, "sentado");
+    } else if (m.modo === "descanso") {
+      const d = lugarDescanso(a); m.x = d.x; m.y = d.y; vestir(m, "descanso");
+    }
+    aplicarPosicao(m);
+  });
+  if (!MOV.iniciado) {
+    MOV.iniciado = true;
+    MOV.timer = setInterval(decidirMovimento, 2300);
+    setInterval(atualizarContagens, 700);
+    window.addEventListener("resize", () => { if (estado) posicionarEscritorio(); });
+  }
+}
+function pontoNaSala(sala) {
+  return {
+    x: sala.x + 14 + Math.random() * Math.max(10, sala.w - MOV.agW - 28),
+    y: sala.y + sala.h - MOV.agH - 8
+  };
+}
+function pontoAleatorio() {
+  const nomes = [...MOV.salas.keys()];
+  return pontoNaSala(MOV.salas.get(nomes[Math.floor(Math.random() * nomes.length)]));
+}
+function salaDoPonto(p) {
+  for (const sala of MOV.salas.values()) {
+    if (p.x + MOV.agW / 2 >= sala.x && p.x + MOV.agW / 2 <= sala.x + sala.w &&
+        p.y + MOV.agH >= sala.y && p.y <= sala.y + sala.h) return sala;
+  }
+  return null;
+}
+function portaDaSala(sala) {
+  // Porta no centro da base da sala: entra/sai por baixo, andando pelo corredor.
+  return { x: sala.x + sala.w / 2 - MOV.agW / 2 + (Math.random() - 0.5) * 30,
+           y: sala.y + sala.h - MOV.agH - 4 };
+}
+function enfileirar(m, destino, acaoFinal) {
+  if (m.seg || m.fila.length) return; // já andando: rota nova calcularia origem errada e atravessaria parede
+  // Rota aleatória sem atravessar parede: passeia na sala atual, sai pela
+  // porta, anda pela base (corredor) e entra pela porta da sala de destino.
+  const pontos = [];
+  const origem = salaDoPonto(m), alvo = salaDoPonto(destino);
+  if (origem && alvo && origem !== alvo) {
+    // Salas são cartões separados: atravessar andando cruzaria parede/vão.
+    // Passeia na sala, sai pela porta (some = corredor fora de cena) e
+    // surge na porta da sala de destino. Nunca flutua sobre outra sala.
+    pontos.push(pontoNaSala(origem));
+    pontos.push({ ...portaDaSala(origem), teleporte: portaDaSala(alvo) });
+    pontos.push(pontoNaSala(alvo));
+  } else if (alvo && Math.random() < 0.6) {
+    pontos.push(pontoNaSala(alvo));
+  }
+  pontos.push(destino);
+  pontos.forEach((p, i) => m.fila.push({ x: p.x, y: p.y, teleporte: p.teleporte, acao: i === pontos.length - 1 ? acaoFinal : "parar" }));
+  if (m.modo !== "andando") { m.modo = "andando"; vestir(m, "andando"); }
+  iniciarTrecho(m);
+}
+function iniciarTrecho(m) {
+  if (m.seg || !m.fila.length) return;
+  const destino = m.fila.shift();
+  const dx = destino.x - m.x, dy = destino.y - m.y;
+  const dist = Math.hypot(dx, dy);
+  if (dist < 6) { concluirDestino(m, destino); return; }
+  const curva = (Math.random() - 0.5) * Math.min(16, dist * 0.08); // curva leve: não flutua sobre parede/etiqueta
+  m.seg = {
+    de: { x: m.x, y: m.y }, para: destino,
+    ctrl: { x: (m.x + destino.x) / 2 - dy / dist * curva, y: (m.y + destino.y) / 2 + dx / dist * curva },
+    inicio: performance.now(), dur: Math.max(650, dist / 62 * 1000)
+  };
+  m.el.classList.toggle("virado", dx < -4);
+  if (!MOV.raf) MOV.raf = requestAnimationFrame(tickMovimento);
+}
+function concluirDestino(m, destino) {
+  m.x = destino.x; m.y = destino.y; m.seg = null;
+  aplicarPosicao(m);
+  if (destino.teleporte) {
+    m.modo = "pausa"; m.pausaAte = performance.now() + 750;
+    m.el.style.opacity = "0";
+    setTimeout(() => {
+      m.x = destino.teleporte.x; m.y = destino.teleporte.y;
+      aplicarPosicao(m); m.el.style.opacity = "1";
+    }, 380);
+    if (!MOV.raf) MOV.raf = requestAnimationFrame(tickMovimento);
+    return;
+  }
+  if (destino.acao === "sentar") { m.modo = "sentado"; vestir(m, "sentado"); }
+  else if (destino.acao === "descansar") { m.modo = "descanso"; vestir(m, "descanso"); }
+  else if (m.fila.length) {
+    m.pausaAte = performance.now() + 500 + Math.random() * 1600;
+    m.modo = "pausa"; vestir(m, "parado");
+    if (!MOV.raf) MOV.raf = requestAnimationFrame(tickMovimento);
+  } else { m.modo = "parado"; vestir(m, "parado"); }
+  if ((m.modo === "parado" || m.modo === "sentado" || m.modo === "descanso") && m.depois) {
+    const d = m.depois;
+    setTimeout(() => { if (m.depois === d) m.depois = null; enfileirar(m, d.destino, d.acao); }, 900 + Math.random() * 1600);
+  }
+}
+function tickMovimento(agora) {
+  MOV.raf = 0;
+  let ativos = false;
+  for (const m of MOV.agentes.values()) {
+    if (m.modo === "pausa" && agora >= m.pausaAte) { m.modo = "andando"; vestir(m, "andando"); iniciarTrecho(m); }
+    if (m.seg) {
+      ativos = true;
+      const t = Math.min(1, (agora - m.seg.inicio) / m.seg.dur);
+      const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const u = 1 - e;
+      m.x = u * u * m.seg.de.x + 2 * u * e * m.seg.ctrl.x + e * e * m.seg.para.x;
+      m.y = u * u * m.seg.de.y + 2 * u * e * m.seg.ctrl.y + e * e * m.seg.para.y;
+      aplicarPosicao(m);
+      if (t >= 1) concluirDestino(m, m.seg.para);
+    } else if (m.modo === "pausa") ativos = true;
+  }
+  if (ativos) MOV.raf = requestAnimationFrame(tickMovimento);
+}
+function atualizarContagens() {
+  if (!estado) return;
+  const cont = new Map();
+  for (const m of MOV.agentes.values()) {
+    if (m.el.style.opacity === "0") continue; // no corredor, fora de cena
+    const sala = salaDoPonto(m);
+    if (sala) cont.set(sala, (cont.get(sala) || 0) + 1);
+  }
+  document.querySelectorAll(".sala").forEach((el) => {
+    const sala = MOV.salas.get(el.dataset.sala);
+    const n = cont.get(sala) || 0;
+    const alvo = el.querySelector(".contagem");
+    if (alvo) alvo.textContent = n + (n === 1 ? " agente aqui" : " agentes aqui");
+  });
+}
+function decidirMovimento() {
+  if (!estado || document.visibilityState !== "visible" || semMovimento()) return;
+  const limite = MOV.W < 620 ? 4 : 6; // desempenho no telefone
+  const andando = [...MOV.agentes.values()].filter((m) => m.modo === "andando" || m.modo === "pausa").length;
+  let vagas = limite - andando;
+  const embaralhados = [...MOV.agentes.values()].sort((a, b) => (b.id === "fiscal") - (a.id === "fiscal") || Math.random() - 0.5);
+  for (const m of embaralhados) {
+    if (vagas <= 0) break;
+    if (m.depois || m.seg || m.fila.length) continue; // volta agendada/rota ativa: não anexar segunda rota
+    const a = m.dados;
+    if (a.id === "fiscal") {
+      // Jorge explora: circula por vários setores, não fica num lugar só.
+      if (m.modo === "sentado" || m.modo === "parado") {
+        const nomes = [...MOV.salas.keys()].filter((n) => n !== "Descanso");
+        const sala = MOV.salas.get(nomes[Math.floor(Math.random() * nomes.length)]);
+        enfileirar(m, {
+          x: sala.x + 20 + Math.random() * Math.max(10, sala.w - MOV.agW - 40),
+          y: sala.y + sala.h - MOV.agH - 8
+        }, "parar");
+        vagas--;
+      }
+      continue;
+    }
+    if (a.status === "aguardando") {
+      if (m.modo === "sentado" || m.modo === "parado") { enfileirar(m, lugarDescanso(a), "descansar"); vagas--; }
+      else if (m.modo === "descanso" && Math.random() < 0.16) {
+        // levanta, pega café/passeia um pouco e volta pro sofá
+        const sala = MOV.salas.get("Descanso");
+        m.depois = { destino: lugarDescanso(a), acao: "descansar" };
+        enfileirar(m, { x: sala.x + sala.w * 0.84 - MOV.agW / 2, y: sala.y + sala.h - MOV.agH - 16 }, "parar");
+        vagas--;
+      }
+      continue;
+    }
+    if (m.modo === "descanso") { enfileirar(m, mesaDoAgente(a), "sentar"); vagas--; continue; }
+    if (m.modo === "sentado" && Math.random() < 0.27) {
+      // levanta, visita outro setor e volta pra mesinha
+      const visita = pontoAleatorio();
+      m.depois = { destino: mesaDoAgente(a), acao: "sentar" };
+      enfileirar(m, visita, "parar");
+      vagas--;
+    } else if (m.modo === "parado") {
+      enfileirar(m, mesaDoAgente(a), "sentar"); vagas--;
+    }
+  }
+}
+function abrirFicha(id) {
+  const a = estado.agentes.find((x) => x.id === id);
+  if (!a) return;
+  $("#ficha").innerHTML = `
+    <div class="retrato">${boneco(a, 0)}</div>
+    <h3>${esc(a.nome)}</h3><div class="cargo-g">${esc(a.cargo)}</div>
+    ${a.funcao ? `<p class="funcao">${esc(a.funcao)}</p>` : ""}
+    <div class="nota">${esc(a.nota || "Sem nota registrada ainda.")}</div>
+    <div class="meta-f"><span>Sala: ${esc(a.sala)}</span><span>Status: ${esc(a.status)}</span></div>
+    <div class="meta-f"><span>Atualizado: ${dataBR(a.atualizadoEm)}</span></div>
+    <button class="btn btn-primario" type="button" id="fecharFicha">Fechar</button>`;
+  $("#veuFicha").classList.remove("oculto");
+  $("#fecharFicha").addEventListener("click", () => $("#veuFicha").classList.add("oculto"));
+}
+function renderAtas() {
+  $("#secAtas").innerHTML = `<h2><span class="risco"></span> Reuniões e atas</h2>
+    <p class="sub">Abertura e fechamento todo dia; reunião geral quando você chamar pelo botão.</p>` +
+    (estado.atas.length ? estado.atas.map((ata, idx) => `<details class="ata" ${idx === 0 ? "open" : ""}>
+      <summary>${esc(ata.titulo)} <span class="quando">· ${dataBR(ata.data)}</span></summary>
+      <p>${esc(ata.resumo)}</p>
+      ${ata.decisoes && ata.decisoes.length ? `<ul>${ata.decisoes.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : ""}
+    </details>`).join("") : `<p class="vazio">Nenhuma ata registrada ainda.</p>`);
+}
+function renderAtividade() {
+  $("#secAtividade").innerHTML = `<h2><span class="risco"></span> Atividade recente</h2>
+    <p class="sub">Registro real da equipe — o Fiscal só aceita número com prova.</p>
+    <div class="linha-tempo">${estado.atividade.slice(0, 30).map((e) => `
+      <div class="evento"><span class="bolinha"></span><div>
+        <p>${esc(e.texto)}</p><small>${esc(rotuloAgente(e.agente))} · ${dataBR(e.data)}</small>
+      </div></div>`).join("")}</div>`;
+}
+function render() { renderAprovacoes(); renderIndicadores(); renderEscritorio(); renderAtas(); renderAtividade(); }
+
+// ------------------------------------------------------------------ acesso
+async function carregar() {
+  try {
+    estado = await api("/api/estado");
+    $("#app").classList.remove("oculto");
+    $("#veuLogin").classList.add("oculto");
+    render();
+  } catch (e) {
+    $("#app").classList.add("oculto");
+    const s = await api("/api/sessao").catch(() => ({precisaSetup: false, setupExigeCodigo: false}));
+    precisaSetup = !!s.precisaSetup;
+    $("#loginTitulo").textContent = precisaSetup ? "Primeiro acesso, chefe" : "Bem-vindo, chefe";
+    $("#loginTexto").textContent = s.setupBloqueado
+      ? "Setup bloqueado por segurança: defina SETUP_CODE (ou ADMIN_USUARIO e ADMIN_SENHA) nas variáveis do Render e faça novo deploy. Ninguém cria login sem isso."
+      : precisaSetup
+        ? "Crie seu usuário e senha do escritório com o código de setup. Depois disso, o setup fecha e só você entra."
+        : "Entre para ver o escritório, as aprovações e os números da agência.";
+    $("#btnEntrar").textContent = precisaSetup ? "Criar meu acesso" : "Entrar";
+    $("#btnEntrar").disabled = !!s.setupBloqueado;
+    $("#blocoCodigo").classList.toggle("oculto", !(precisaSetup && s.setupExigeCodigo));
+    $("#veuLogin").classList.remove("oculto");
+  }
+}
+$("#formLogin").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  $("#loginErro").textContent = "";
+  const dados = {usuario: $("#campoUsuario").value.trim(), senha: $("#campoSenha").value, codigo: $("#campoCodigo").value.trim()};
+  try {
+    await api(precisaSetup ? "/api/setup" : "/api/login", {method: "POST", body: JSON.stringify(dados)});
+    $("#campoSenha").value = "";
+    await carregar();
+    toast(precisaSetup ? "Acesso criado, chefe. Bem-vindo ao escritório." : "Bem-vindo de volta, chefe.");
+  } catch (e) { $("#loginErro").textContent = e.message; }
+});
+$("#btnSair").addEventListener("click", async () => {
+  await api("/api/logout", {method: "POST", body: "{}"}).catch(() => {});
+  estado = null; carregar();
+});
+$("#btnReuniao").addEventListener("click", async () => {
+  if (!estado) return;
+  const tema = prompt("Tema da reunião geral (pode deixar em branco):", "");
+  if (tema === null) return;
+  try {
+    const r = await api("/api/reuniao-geral", {method: "POST", body: JSON.stringify({tema})});
+    estado = r.estado; render();
+    toast("Reunião geral registrada. A equipe executa e posta a ata aqui.");
+  } catch (e) { toast(e.message); }
+});
+$("#veuFicha").addEventListener("click", (ev) => { if (ev.target.id === "veuFicha") ev.currentTarget.classList.add("oculto"); });
+carregar();
+setInterval(() => { if (estado && document.visibilityState === "visible") carregar(); }, 15000);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+
+</script>
+</body>
+</html>
