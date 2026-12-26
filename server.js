@@ -322,6 +322,21 @@ const servidor = http.createServer(async (req, res) => {
       salvar();
       return responderJson(res, 200, { ok: true, ordem, estado: estadoPublico() });
     }
+    // Presenca multiplayer (efemera, em memoria): posicao/mensagem dos avatares humanos.
+    if (rota === "/api/presenca" && req.method === "POST") {
+      const corpo = await lerCorpo(req);
+      const id = texto(corpo.id, 60);
+      if (!id) return responderJson(res, 400, { erro: "Informe o id da presenca." });
+      if (!globalThis.__presenca) globalThis.__presenca = new Map();
+      globalThis.__presenca.set(id, { id, nome: texto(corpo.nome, 30) || "Visitante",
+        x: numero(corpo.x) ?? 0, y: numero(corpo.y) ?? 0,
+        dir: texto(corpo.dir, 10) || "se", sentado: !!corpo.sentado,
+        msg: texto(corpo.msg, 120), msgEm: numero(corpo.msgEm) || 0, vistoEm: Date.now() });
+      const agoraMs = Date.now();
+      const lista = [...globalThis.__presenca.values()].filter((p) => agoraMs - p.vistoEm < 8000);
+      return responderJson(res, 200, { ok: true, presenca: lista });
+    }
+
 
     // ---- API da equipe (Bearer EQUIPE_TOKEN) ----
     if (rota.startsWith("/api/equipe/")) {
