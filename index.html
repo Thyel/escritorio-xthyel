@@ -179,6 +179,23 @@ h2 .risco{width:26px;height:5px;border-radius:99px;background:linear-gradient(90
   .foco{padding:7px 11px;font-size:12.5px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.painel-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.painel-num{background:#F5F2FF;border:1px solid var(--linha);border-radius:14px;padding:12px}
+.painel-num b{font-size:24px;display:block}
+.painel-num span{font-size:12.5px;color:#5B5570}
+.ordem-form{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.ordem-form select,.ordem-form input{flex:1;min-width:160px;padding:11px 12px;border:1.5px solid var(--linha);border-radius:12px;font:inherit;background:#fff}
+.equipe-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;margin-top:12px}
+.agente-card{text-align:left;background:#fff;border:1.5px solid var(--linha);border-radius:14px;padding:11px 12px;cursor:pointer;font:inherit}
+.agente-card:hover{border-color:#A78BFA}
+.agente-card b{font-size:15px}
+.agente-card .cargo-c{color:#7C3AED;font-weight:700;font-size:12.5px}
+.agente-card p{margin:6px 0 0;font-size:12.5px;color:#5B5570;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ordem-item{background:#FFF7ED;border:1px solid #FDBA74;border-radius:12px;padding:10px 12px;margin:8px 0}
+.ordem-item p{margin:3px 0 0;font-size:13.5px}
+.ficha-ordem{margin-top:14px;border-top:1px solid var(--linha);padding-top:12px}
+.ficha-ordem input{width:100%;box-sizing:border-box;padding:10px;border:1.5px solid var(--linha);border-radius:10px;font:inherit;margin-bottom:8px}
 </style>
 </head>
 
@@ -231,6 +248,7 @@ h2 .risco{width:26px;height:5px;border-radius:99px;background:linear-gradient(90
     </div>
   </section>
 
+  <section class="cartao" id="secPainel" aria-label="Painel ao vivo e ordens"></section>
   <section class="cartao" id="secAtas" aria-label="Reuniões e atas"></section>
   <section class="cartao" id="secAtividade" aria-label="Atividade recente"></section>
 </main>
@@ -1327,242 +1345,300 @@ function mobiliar() {
 
 // ------------------------------------------------------------ personagens
 function corHex(hex) { return parseInt(String(hex).replace("#", ""), 16); }
-function criarPersonagem(dados) {
-  const a = APARENCIA[dados.id] || APARENCIA_PADRAO;
-  const pele = corHex(a.pele), cabelo = corHex(a.cabelo), roupa = corHex(a.roupa),
-    roupa2 = corHex(a.roupa2), calca = corHex(a.calca);
-  const raiz = new THREE.Group();
-  const corpo = new THREE.Group(); raiz.add(corpo);
-  // pernas em dois segmentos (coxa + canela + tênis)
-  function perna(lado) {
-    const quadril = new THREE.Group(); quadril.position.set(0.14 * lado, 0.94, 0); corpo.add(quadril);
-    capsula(quadril, 0.115, 0.26, calca, 0, -0.22, 0);
-    const joelho = new THREE.Group(); joelho.position.set(0, -0.44, 0); quadril.add(joelho);
-    capsula(joelho, 0.095, 0.24, calca, 0, -0.20, 0);
-    caixa(joelho, 0.18, 0.05, 0.32, 0xffffff, 0, -0.475, 0.06, { semSombra: true }); // sola
-    caixa(joelho, 0.17, 0.09, 0.30, roupa2, 0, -0.415, 0.06);
-    caixa(joelho, 0.175, 0.035, 0.10, 0xffffff, 0, -0.40, 0.16, { semSombra: true }); // biqueira
-    cilindro(joelho, 0.105, 0.11, 0.07, roupa2, 0, -0.34, 0, { semSombra: true }); // barra da calça
-    return { quadril, joelho };
+// Personagem ILUSTRADO desenhado em canvas (referência do chefe: boneco 2D
+// detalhado, rosto/cabelo/roupa, contorno e sombra — nada de forma geométrica).
+function desenharBoneco(a, dados, pose) {
+  const W = 320, H = 440;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const g = cv.getContext("2d");
+  const contorno = "#2A1A2E";
+  const esc = (hex, f) => sombraCor(hex, f);
+  g.lineJoin = "round"; g.lineCap = "round";
+  const sentado = pose === "sentado" || pose === "sofa";
+  const passo = pose === "passoA" ? 1 : pose === "passoB" ? -1 : 0;
+  const cx = 160;
+  const quadrilY = sentado ? 300 : 262;
+  const ombroY = sentado ? 196 : 172;
+  const cabecaY = sentado ? 118 : 96;
+  function forma(pontos, cor, linha) {
+    g.beginPath();
+    pontos.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
+    g.closePath(); g.fillStyle = cor; g.fill();
+    if (linha !== false) { g.strokeStyle = contorno; g.lineWidth = 4.5; g.stroke(); }
   }
-  const pernaE = perna(-1), pernaD = perna(1);
-  // tronco com roupa colorida + detalhe (camisa/gravata ou gola)
-  const tronco = capsula(corpo, 0.31, 0.34, roupa, 0, 1.26, 0, { escala: [1.10, 1, 0.84] });
-  caixa(corpo, 0.54, 0.14, 0.44, roupa2, 0, 1.02, 0, { semSombra: true }); // barra da roupa
-  cilindro(corpo, 0.17, 0.20, 0.10, roupa2, 0, 1.54, 0, { semSombra: true }); // gola
-  [1.20, 1.34].forEach((ly) => { // listras da roupa
-    const listra = new THREE.Mesh(new THREE.TorusGeometry(0.315, 0.028, 8, 28), mat(roupa2));
-    listra.position.set(0, ly, 0); listra.rotation.x = Math.PI / 2; listra.scale.set(1.08, 0.84, 1);
-    corpo.add(listra);
-  });
-  caixa(corpo, 0.54, 0.07, 0.44, 0x2a1a12, 0, 0.96, 0, { semSombra: true }); // cinto
-  caixa(corpo, 0.11, 0.06, 0.03, 0xf5c451, 0, 0.96, 0.225, { semSombra: true }); // fivela
-  if (a.fem) cilindro(corpo, 0.30, 0.44, 0.34, roupa2, 0, 0.94, 0, { seg: 24 }); // saia
-  const executiva = dados.sala === "Sala Executiva";
-  if (executiva || dados.sala === "Comercial") {
-    caixa(corpo, 0.30, 0.40, 0.06, 0xffffff, 0, 1.36, 0.235, { semSombra: true, rotX: 0.10 });
-    if (executiva) caixa(corpo, 0.09, 0.34, 0.04, 0xec4899, 0, 1.30, 0.27, { semSombra: true, rotX: 0.10 });
-  } else if (a.hoodie) {
-    caixa(corpo, 0.36, 0.22, 0.05, roupa2, 0, 1.12, 0.24, { semSombra: true });
-    cilindro(corpo, 0.05, 0.05, 0.16, 0xffffff, -0.09, 1.42, 0.26, { semSombra: true });
-    cilindro(corpo, 0.05, 0.05, 0.16, 0xffffff, 0.09, 1.42, 0.26, { semSombra: true });
+  function elipse(x, y, rx, ry, cor, linha) {
+    g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+    g.fillStyle = cor; g.fill();
+    if (linha !== false) { g.strokeStyle = contorno; g.lineWidth = 4.5; g.stroke(); }
+  }
+  function membro(x1, y1, x2, y2, x3, y3, largura, cor) {
+    g.strokeStyle = contorno; g.lineWidth = largura + 9;
+    g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo(x2, y2, x3, y3); g.stroke();
+    g.strokeStyle = cor; g.lineWidth = largura;
+    g.beginPath(); g.moveTo(x1, y1); g.quadraticCurveTo(x2, y2, x3, y3); g.stroke();
+  }
+  // sombra no chão
+  elipse(cx, 428, sentado ? 78 : 62, 11, "rgba(30,20,60,0.28)", false);
+  // cabelo atrás (longo/ondulado)
+  if (a.estilo === "longo" || a.estilo === "ondulado") {
+    const comp = a.estilo === "longo" ? 250 : 205;
+    forma([[cx - 52, cabecaY - 30], [cx - 62, cabecaY + comp * 0.55], [cx - 44, cabecaY + comp],
+           [cx - 20, cabecaY + comp - 26], [cx, cabecaY + comp], [cx + 22, cabecaY + comp - 26],
+           [cx + 46, cabecaY + comp], [cx + 62, cabecaY + comp * 0.55], [cx + 52, cabecaY - 30]],
+          a.cabelo);
+    forma([[cx - 52, cabecaY - 20], [cx - 56, cabecaY + comp * 0.5], [cx - 40, cabecaY + comp - 8],
+           [cx - 34, cabecaY + 30]], esc(a.cabelo, 1.35), false);
+  }
+  // pernas
+  const peY = 416;
+  if (sentado) {
+    [-1, 1].forEach((lado) => {
+      const jx = cx + 34 * lado, jy = quadrilY + 42;
+      membro(cx + 24 * lado, quadrilY, jx, jy - 6, jx, jy, 34, a.calca); // coxa
+      membro(jx, jy, jx + 4 * lado, jy + 52, jx + 4 * lado, peY - 12, 27, a.fem ? a.pele : a.calca); // canela
+      forma([[jx - 12, peY - 14], [jx + 26, peY - 14], [jx + 30, peY], [jx - 14, peY]], a.roupa2); // sapato
+      forma([[jx - 14, peY - 4], [jx + 30, peY - 4], [jx + 30, peY], [jx - 14, peY]], "#FFFFFF", false);
+    });
   } else {
-    esfera(corpo, 0.055, 0xffffff, 0, 1.40, 0.26, { semSombra: true });
-    esfera(corpo, 0.055, 0xffffff, 0, 1.24, 0.27, { semSombra: true });
+    [-1, 1].forEach((lado) => {
+      const balanco = passo * lado * 26;
+      const jx = cx + 25 * lado + balanco * 0.55, jy = 338;
+      const px = cx + 27 * lado + balanco, py = peY - (passo * lado > 0 ? 10 : 0);
+      if (a.fem) {
+        membro(cx + 22 * lado, quadrilY + 26, jx, jy, px, py - 12, 26, a.pele);
+      } else {
+        membro(cx + 24 * lado, quadrilY, jx, jy, px, py - 12, 32, a.calca);
+        membro(jx, jy + 30, px, py - 26, px, py - 12, 28, esc(a.calca, 0.82));
+      }
+      forma([[px - 13, py - 15], [px + 25, py - 15], [px + 30, py], [px - 15, py]], a.roupa2);
+      forma([[px - 15, py - 5], [px + 30, py - 5], [px + 30, py], [px - 15, py]], "#FFFFFF", false);
+    });
   }
-  cilindro(corpo, 0.11, 0.13, 0.18, pele, 0, 1.60, 0); // pescoço
-  // braços em dois segmentos
-  function braco(lado) {
-    const ombro = new THREE.Group(); ombro.position.set(0.37 * lado, 1.47, 0); corpo.add(ombro);
-    esfera(ombro, 0.13, roupa, 0, 0.02, 0);
-    capsula(ombro, 0.10, 0.20, roupa, 0, -0.18, 0);
-    cilindro(ombro, 0.105, 0.105, 0.08, roupa2, 0, -0.33, 0, { semSombra: true }); // punho da manga
-    const cotovelo = new THREE.Group(); cotovelo.position.set(0, -0.36, 0); ombro.add(cotovelo);
-    capsula(cotovelo, 0.080, 0.18, pele, 0, -0.16, 0);
-    esfera(cotovelo, 0.10, pele, 0, -0.36, 0);
-    if (lado > 0) { // relógio no pulso direito
-      const relogioPulso = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.028, 8, 20), mat(0x22c8e5));
-      relogioPulso.position.set(0, -0.28, 0); relogioPulso.rotation.x = Math.PI / 2;
-      cotovelo.add(relogioPulso);
+  // saia
+  if (a.fem) {
+    forma([[cx - 40, quadrilY - 34], [cx + 40, quadrilY - 34], [cx + 58, quadrilY + 44],
+           [cx + 30, quadrilY + 32], [cx, quadrilY + 46], [cx - 30, quadrilY + 32], [cx - 58, quadrilY + 44]],
+          a.roupa2);
+    forma([[cx - 40, quadrilY - 34], [cx - 12, quadrilY - 34], [cx - 22, quadrilY + 38], [cx - 52, quadrilY + 42]],
+          esc(a.roupa2, 1.3), false);
+  }
+  // tronco / roupa
+  const cinturaY = quadrilY - 30;
+  forma([[cx - 46, ombroY], [cx - 40, cinturaY], [cx - 34, quadrilY + 6], [cx + 34, quadrilY + 6],
+         [cx + 40, cinturaY], [cx + 46, ombroY], [cx + 22, ombroY - 14], [cx - 22, ombroY - 14]], a.roupa);
+  forma([[cx + 18, ombroY - 12], [cx + 46, ombroY], [cx + 40, cinturaY], [cx + 34, quadrilY + 6], [cx + 16, quadrilY + 6]],
+        esc(a.roupa, 0.78), false); // sombra lateral
+  const executiva = dados.sala === "Sala Executiva" || dados.sala === "Comercial";
+  if (executiva) { // camisa branca + lapela + gravata
+    forma([[cx - 20, ombroY - 12], [cx + 20, ombroY - 12], [cx + 13, cinturaY + 6], [cx - 13, cinturaY + 6]], "#FFFFFF");
+    forma([[cx - 20, ombroY - 12], [cx - 4, ombroY + 34], [cx - 24, ombroY + 52], [cx - 34, ombroY - 6]], esc(a.roupa, 1.25));
+    forma([[cx + 20, ombroY - 12], [cx + 4, ombroY + 34], [cx + 24, ombroY + 52], [cx + 34, ombroY - 6]], esc(a.roupa, 1.25));
+    if (dados.sala === "Sala Executiva") {
+      forma([[cx - 7, ombroY - 8], [cx + 7, ombroY - 8], [cx + 5, ombroY + 16], [cx - 5, ombroY + 16]], "#EC4899");
+      forma([[cx - 5, ombroY + 16], [cx + 5, ombroY + 16], [cx + 8, cinturaY - 8], [cx, cinturaY + 4], [cx - 8, cinturaY - 8]], "#DB2777");
     }
-    ombro.rotation.z = 0.10 * lado;
-    return { ombro, cotovelo };
+  } else if (a.hoodie) {
+    forma([[cx - 24, cinturaY - 34], [cx + 24, cinturaY - 34], [cx + 20, cinturaY + 2], [cx - 20, cinturaY + 2]], a.roupa2);
+    membro(cx - 12, ombroY + 4, cx - 14, ombroY + 26, cx - 13, ombroY + 44, 5, "#FFFFFF");
+    membro(cx + 12, ombroY + 4, cx + 14, ombroY + 26, cx + 13, ombroY + 44, 5, "#FFFFFF");
+    elipse(cx, ombroY + 8, 13, 9, a.roupa2);
+  } else { // blusa com gola e botões
+    forma([[cx - 18, ombroY - 14], [cx + 18, ombroY - 14], [cx, ombroY + 22]], a.pele);
+    forma([[cx - 20, ombroY - 14], [cx, ombroY + 24], [cx + 20, ombroY - 14], [cx + 26, ombroY - 2],
+           [cx, ombroY + 36], [cx - 26, ombroY - 2]], a.roupa2);
+    [0.45, 0.68].forEach((f) => elipse(cx, ombroY + (cinturaY - ombroY) * f, 4.5, 4.5, "#FFFFFF", false));
   }
-  const bracoE = braco(-1), bracoD = braco(1);
-  // caneca na mão direita (aparece no descanso/café)
-  const caneca = new THREE.Group(); caneca.position.set(0, -0.40, 0.10); bracoD.cotovelo.add(caneca);
-  cilindro(caneca, 0.085, 0.07, 0.15, 0xec4899, 0, 0, 0, { semSombra: true });
-  cilindro(caneca, 0.072, 0.072, 0.02, 0x5b3a1e, 0, 0.075, 0, { semSombra: true });
-  const alca = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.016, 8, 18), mat(0xec4899));
-  alca.position.set(0.095, 0, 0); caneca.add(alca);
-  caneca.visible = false;
-  // cabeça com rosto
-  const cabeca = new THREE.Group(); cabeca.position.set(0, 1.92, 0); cabeca.scale.setScalar(1.34); corpo.add(cabeca);
-  esfera(cabeca, 0.335, pele, 0, 0, 0, { escala: [0.96, 1.02, 0.94] });
-  esfera(cabeca, 0.075, pele, -0.325, -0.02, 0, { semSombra: true });
-  esfera(cabeca, 0.075, pele, 0.325, -0.02, 0, { semSombra: true });
+  // cinto
+  if (!a.fem) {
+    forma([[cx - 36, quadrilY - 8], [cx + 36, quadrilY - 8], [cx + 35, quadrilY + 6], [cx - 35, quadrilY + 6]], "#2A1A12");
+    forma([[cx - 9, quadrilY - 6], [cx + 9, quadrilY - 6], [cx + 9, quadrilY + 4], [cx - 9, quadrilY + 4]], "#F5C451");
+  }
+  // braços
+  const digitando = pose === "sentado";
+  const comCaneca = pose === "sofa" || pose === "cafe";
   [-1, 1].forEach((lado) => {
-    esfera(cabeca, 0.068, 0xffffff, 0.125 * lado, 0.03, 0.29, { semSombra: true, escala: [0.9, 1.25, 0.5] });
-    esfera(cabeca, 0.042, 0x2a1a12, 0.125 * lado, 0.03, 0.32, { semSombra: true, escala: [0.9, 1.2, 0.6] });
-    esfera(cabeca, 0.014, 0xffffff, 0.11 * lado, 0.065, 0.345, { semSombra: true }); // brilho do olho
-    const sobrancelha = caixa(cabeca, 0.11, 0.028, 0.03, cabelo, 0.125 * lado, 0.145, 0.31, { semSombra: true });
-    sobrancelha.rotation.z = -0.12 * lado;
-    const cilio = caixa(cabeca, 0.05, 0.018, 0.02, 0x2a1a12, 0.185 * lado, 0.09, 0.31, { semSombra: true });
-    cilio.rotation.z = 0.6 * lado;
-    esfera(cabeca, 0.065, 0xf28bb4, 0.205 * lado, -0.09, 0.255, { semSombra: true, escala: [1, 0.62, 0.4], matOp: { transparent: true, opacity: 0.8 } });
+    const ox = cx + 44 * lado, oy = ombroY + 8;
+    let ex, ey, mx, my;
+    if (digitando) { ex = cx + 58 * lado; ey = ombroY + 62; mx = cx + 34 * lado; my = ombroY + 92; }
+    else if (comCaneca && lado > 0) { ex = cx + 60; ey = ombroY + 58; mx = cx + 30; my = ombroY + 66; }
+    else if (pose === "sofa") { ex = cx + 62 * lado; ey = ombroY + 60; mx = cx + 40 * lado; my = quadrilY + 18; }
+    else { const b = passo * lado * -20; ex = cx + 56 * lado + b * 0.5; ey = ombroY + 66; mx = cx + 50 * lado + b; my = ombroY + 122; }
+    membro(ox, oy, ex, ey, ex, ey, 30, a.roupa); // manga
+    membro(ex, ey, (ex + mx) / 2, (ey + my) / 2, mx, my, 22, a.pele); // antebraço
+    elipse(mx, my, 13, 15, a.pele); // mão
+    if (lado > 0 && !digitando) elipse((ex + mx) / 2, (ey + my) / 2, 13, 9, "#22C8E5"); // relógio
   });
-  esfera(cabeca, 0.038, pele, 0, -0.045, 0.325, { semSombra: true, escala: [0.8, 1.1, 0.8] });
-  const sorriso = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.018, 8, 20, Math.PI), mat(0x8a3b2e));
-  sorriso.position.set(0, -0.115, 0.305); sorriso.rotation.z = Math.PI; sorriso.rotation.x = -0.15;
-  cabeca.add(sorriso);
-  if (a.barba) esfera(cabeca, 0.30, cabelo, 0, -0.20, -0.03, { escala: [0.98, 0.72, 0.88] });
+  if (comCaneca) { // caneca na mão direita
+    const mx = cx + 30, my = ombroY + 66;
+    forma([[mx - 4, my - 20], [mx + 30, my - 20], [mx + 27, my + 14], [mx - 1, my + 14]], "#EC4899");
+    elipse(mx + 13, my - 20, 17, 6, "#5B3A1E");
+    g.beginPath(); g.arc(mx + 34, my - 3, 11, -1.2, 1.2);
+    g.strokeStyle = "#EC4899"; g.lineWidth = 6; g.stroke();
+  }
+  // pescoço e cabeça
+  forma([[cx - 13, cabecaY + 52], [cx + 13, cabecaY + 52], [cx + 15, ombroY - 4], [cx - 15, ombroY - 4]], esc(a.pele, 0.88));
+  elipse(cx - 47, cabecaY + 6, 10, 15, a.pele); // orelhas
+  elipse(cx + 47, cabecaY + 6, 10, 15, a.pele);
+  if (a.fem) { elipse(cx - 47, cabecaY + 24, 5, 7, "#22C8E5", false); elipse(cx + 47, cabecaY + 24, 5, 7, "#22C8E5", false); }
+  // rosto: formato oval com queixo
+  g.beginPath();
+  g.moveTo(cx - 46, cabecaY - 34);
+  g.bezierCurveTo(cx - 50, cabecaY + 22, cx - 30, cabecaY + 58, cx, cabecaY + 62);
+  g.bezierCurveTo(cx + 30, cabecaY + 58, cx + 50, cabecaY + 22, cx + 46, cabecaY - 34);
+  g.bezierCurveTo(cx + 30, cabecaY - 62, cx - 30, cabecaY - 62, cx - 46, cabecaY - 34);
+  g.closePath(); g.fillStyle = a.pele; g.fill();
+  g.strokeStyle = contorno; g.lineWidth = 4.5; g.stroke();
+  g.beginPath(); // sombra suave de um lado do rosto
+  g.moveTo(cx + 30, cabecaY - 48);
+  g.bezierCurveTo(cx + 48, cabecaY - 10, cx + 34, cabecaY + 44, cx + 8, cabecaY + 60);
+  g.bezierCurveTo(cx + 26, cabecaY + 30, cx + 30, cabecaY - 10, cx + 30, cabecaY - 48);
+  g.closePath(); g.fillStyle = esc(a.pele, 0.9); g.globalAlpha = 0.55; g.fill(); g.globalAlpha = 1;
+  if (a.barba) {
+    g.beginPath();
+    g.moveTo(cx - 42, cabecaY + 8);
+    g.bezierCurveTo(cx - 40, cabecaY + 52, cx - 18, cabecaY + 66, cx, cabecaY + 66);
+    g.bezierCurveTo(cx + 18, cabecaY + 66, cx + 40, cabecaY + 52, cx + 42, cabecaY + 8);
+    g.bezierCurveTo(cx + 26, cabecaY + 34, cx - 26, cabecaY + 34, cx - 42, cabecaY + 8);
+    g.closePath(); g.fillStyle = a.cabelo; g.fill();
+    g.strokeStyle = contorno; g.lineWidth = 3.5; g.stroke();
+  }
+  // olhos grandes com íris, cílios e brilho
+  [-1, 1].forEach((lado) => {
+    const ex = cx + 19 * lado, ey = cabecaY + 4;
+    elipse(ex, ey, 10.5, 14, "#FFFFFF");
+    elipse(ex, ey + 2, 6.5, 9.5, "#4A2C14", false);
+    elipse(ex, ey + 3, 3.4, 5.5, "#140B06", false);
+    elipse(ex - 2.5, ey - 3, 2.6, 3.4, "#FFFFFF", false);
+    g.beginPath(); g.arc(ex, ey - 2, 12, Math.PI * 1.08, Math.PI * 1.92);
+    g.strokeStyle = contorno; g.lineWidth = 4; g.stroke(); // pálpebra/cílio
+    if (a.fem) { // cílios laterais
+      g.beginPath();
+      g.moveTo(ex + 10 * lado, ey - 8); g.lineTo(ex + 16 * lado, ey - 13);
+      g.moveTo(ex + 11 * lado, ey - 3); g.lineTo(ex + 17 * lado, ey - 6);
+      g.strokeStyle = contorno; g.lineWidth = 3; g.stroke();
+    }
+    g.beginPath(); // sobrancelha
+    g.moveTo(ex - 11, ey - 24); g.quadraticCurveTo(ex, ey - 30, ex + 11, ey - 23);
+    g.strokeStyle = esc(a.cabelo, 0.9); g.lineWidth = 5; g.stroke();
+    elipse(cx + 31 * lado, cabecaY + 26, 10, 6, "rgba(242,139,180,0.65)", false); // bochecha
+  });
+  // nariz e boca
+  g.beginPath(); g.moveTo(cx + 2, cabecaY + 14);
+  g.quadraticCurveTo(cx + 7, cabecaY + 26, cx, cabecaY + 30);
+  g.strokeStyle = esc(a.pele, 0.62); g.lineWidth = 3.5; g.stroke();
+  g.beginPath(); g.arc(cx, cabecaY + 34, 11, Math.PI * 0.15, Math.PI * 0.85);
+  g.strokeStyle = a.fem ? "#C2437A" : "#8A3B2E"; g.lineWidth = 4.5; g.stroke();
   if (a.oculos) {
     [-1, 1].forEach((lado) => {
-      const lente = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.018, 8, 24), mat(0x1e1b2e));
-      lente.position.set(0.13 * lado, 0.04, 0.325); cabeca.add(lente);
+      g.beginPath(); g.ellipse(cx + 19 * lado, cabecaY + 4, 16, 17, 0, 0, Math.PI * 2);
+      g.strokeStyle = "#1E1B2E"; g.lineWidth = 4; g.stroke();
+      g.beginPath(); g.moveTo(cx + 35 * lado, cabecaY); g.lineTo(cx + 47 * lado, cabecaY - 4); g.stroke();
     });
-    caixa(cabeca, 0.09, 0.025, 0.025, 0x1e1b2e, 0, 0.06, 0.325, { semSombra: true });
+    g.beginPath(); g.moveTo(cx - 3, cabecaY); g.lineTo(cx + 3, cabecaY);
+    g.strokeStyle = "#1E1B2E"; g.lineWidth = 4; g.stroke();
   }
-  if (a.headset) {
-    const arco = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.032, 8, 28, Math.PI), mat(0x150f38));
-    arco.position.set(0, 0.06, 0); cabeca.add(arco);
-    caixa(cabeca, 0.09, 0.20, 0.16, 0x150f38, -0.345, -0.02, 0, { semSombra: true });
-    caixa(cabeca, 0.09, 0.20, 0.16, 0x150f38, 0.345, -0.02, 0, { semSombra: true });
-    cilindro(cabeca, 0.018, 0.018, 0.30, 0x150f38, -0.30, -0.20, 0.14, { semSombra: true, rotZ: 0.9, rotX: 0.4 });
-    esfera(cabeca, 0.04, 0x22c8e5, -0.17, -0.24, 0.24, { semSombra: true });
-  }
-  if (a.fem) {
-    esfera(cabeca, 0.035, 0x22c8e5, -0.335, -0.13, 0, { semSombra: true });
-    esfera(cabeca, 0.035, 0x22c8e5, 0.335, -0.13, 0, { semSombra: true });
-  }
-  // cabelo variado por agente
-  const cabeloMat = { matOp: { roughness: 0.95 } };
+  // cabelo por estilo (frente)
+  const topo = (altura, largura) => {
+    g.beginPath();
+    g.moveTo(cx - largura, cabecaY - 6);
+    g.bezierCurveTo(cx - largura - 4, cabecaY - altura, cx - 20, cabecaY - altura - 22, cx, cabecaY - altura - 22);
+    g.bezierCurveTo(cx + 20, cabecaY - altura - 22, cx + largura + 4, cabecaY - altura, cx + largura, cabecaY - 6);
+    g.bezierCurveTo(cx + 30, cabecaY - altura + 26, cx + 12, cabecaY - altura + 12, cx - 4, cabecaY - altura + 22);
+    g.bezierCurveTo(cx - 24, cabecaY - altura + 10, cx - 38, cabecaY - altura + 30, cx - largura, cabecaY - 6);
+    g.closePath(); g.fillStyle = a.cabelo; g.fill();
+    g.strokeStyle = contorno; g.lineWidth = 4.5; g.stroke();
+    g.beginPath(); // brilho
+    g.arc(cx - 14, cabecaY - altura + 2, 26, Math.PI * 1.05, Math.PI * 1.55);
+    g.strokeStyle = esc(a.cabelo, 1.9); g.lineWidth = 7; g.globalAlpha = 0.7; g.stroke(); g.globalAlpha = 1;
+  };
   switch (a.estilo) {
-    case "bone": // CEO: boné preto pra frente + cabelo espetadinho saindo
-      esfera(cabeca, 0.35, 0x14101f, 0, 0.17, -0.07, { escala: [1, 0.72, 1] });
-      caixa(cabeca, 0.46, 0.045, 0.34, 0x14101f, 0, 0.13, 0.42);
-      caixa(cabeca, 0.12, 0.10, 0.03, 0xec4899, 0, 0.22, 0.335, { semSombra: true });
-      [[-0.22, 0.30], [-0.08, 0.38], [0.08, 0.38], [0.22, 0.30]].forEach(([x, y]) => {
-        const espinho = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.24, 10), mat(cabelo));
-        espinho.position.set(x, y, -0.10); espinho.rotation.z = -x * 1.4; espinho.castShadow = true;
-        cabeca.add(espinho);
-      });
+    case "bone":
+      [[-34, -52], [-12, -66], [12, -66], [34, -52]].forEach(([dx, dy]) =>
+        forma([[cx + dx - 9, cabecaY - 34], [cx + dx, cabecaY + dy], [cx + dx + 10, cabecaY - 32]], a.cabelo));
+      g.beginPath(); g.ellipse(cx, cabecaY - 34, 52, 34, 0, Math.PI, Math.PI * 2);
+      g.closePath(); g.fillStyle = "#14101F"; g.fill();
+      g.strokeStyle = contorno; g.lineWidth = 4.5; g.stroke();
+      forma([[cx - 54, cabecaY - 38], [cx + 54, cabecaY - 38], [cx + 62, cabecaY - 22], [cx - 40, cabecaY - 20]], "#14101F");
+      forma([[cx - 10, cabecaY - 58], [cx + 10, cabecaY - 58], [cx + 10, cabecaY - 42], [cx - 10, cabecaY - 42]], "#EC4899");
       break;
     case "espetado":
-      esfera(cabeca, 0.345, cabelo, 0, 0.16, -0.08, Object.assign({ escala: [1, 0.78, 1] }, cabeloMat));
-      [[-0.20, 0.34, 0.05], [-0.07, 0.42, 0.02], [0.07, 0.42, 0.02], [0.20, 0.34, 0.05], [0, 0.38, -0.14]].forEach(([x, y, z]) => {
-        const espinho = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.28, 10), mat(cabelo));
-        espinho.position.set(x, y, z); espinho.rotation.z = -x * 1.2; espinho.castShadow = true;
-        cabeca.add(espinho);
-      });
+      topo(34, 48);
+      [[-36, -78], [-14, -92], [10, -94], [34, -80]].forEach(([dx, dy]) =>
+        forma([[cx + dx - 13, cabecaY - 44], [cx + dx, cabecaY + dy], [cx + dx + 14, cabecaY - 42]], a.cabelo));
       break;
     case "cacheado":
-      [[0, 0.30, 0, 0.24], [-0.22, 0.22, 0.08, 0.19], [0.22, 0.22, 0.08, 0.19], [-0.28, 0.08, -0.05, 0.17],
-       [0.28, 0.08, -0.05, 0.17], [-0.12, 0.34, -0.14, 0.18], [0.13, 0.33, -0.13, 0.18], [0, 0.18, -0.26, 0.20]]
-        .forEach(([x, y, z, r]) => esfera(cabeca, r, cabelo, x, y, z, cabeloMat));
-      break;
-    case "longo":
-      esfera(cabeca, 0.355, cabelo, 0, 0.15, -0.09, Object.assign({ escala: [1, 0.85, 1] }, cabeloMat));
-      caixa(cabeca, 0.62, 0.95, 0.20, cabelo, 0, -0.42, -0.27);
-      caixa(cabeca, 0.16, 0.72, 0.16, cabelo, -0.33, -0.34, -0.08);
-      caixa(cabeca, 0.16, 0.72, 0.16, cabelo, 0.33, -0.34, -0.08);
-      break;
-    case "ondulado":
-      esfera(cabeca, 0.36, cabelo, 0, 0.14, -0.09, Object.assign({ escala: [1.02, 0.9, 1] }, cabeloMat));
-      capsula(cabeca, 0.13, 0.34, cabelo, -0.34, -0.28, -0.06);
-      capsula(cabeca, 0.13, 0.34, cabelo, 0.34, -0.28, -0.06);
-      capsula(cabeca, 0.20, 0.30, cabelo, 0, -0.30, -0.30);
+      [[0, -58, 30], [-34, -44, 25], [34, -44, 25], [-46, -16, 21], [46, -16, 21], [-20, -66, 24], [22, -64, 24]]
+        .forEach(([dx, dy, r]) => elipse(cx + dx, cabecaY + dy, r, r * 0.92, a.cabelo));
+      [[-20, -66], [8, -72], [34, -48]].forEach(([dx, dy]) =>
+        elipse(cx + dx, cabecaY + dy, 9, 6, esc(a.cabelo, 1.8), false));
       break;
     case "coque":
-      esfera(cabeca, 0.35, cabelo, 0, 0.16, -0.08, Object.assign({ escala: [1, 0.8, 1] }, cabeloMat));
-      esfera(cabeca, 0.16, cabelo, 0, 0.42, -0.12, cabeloMat);
+      topo(40, 49);
+      elipse(cx, cabecaY - 78, 21, 19, a.cabelo);
+      elipse(cx - 7, cabecaY - 86, 8, 6, esc(a.cabelo, 1.8), false);
       break;
     case "franja":
-      esfera(cabeca, 0.355, cabelo, 0, 0.15, -0.09, Object.assign({ escala: [1, 0.85, 1] }, cabeloMat));
-      caixa(cabeca, 0.56, 0.16, 0.10, cabelo, 0, 0.26, 0.27, { rotX: 0.15 });
-      capsula(cabeca, 0.11, 0.26, cabelo, -0.34, -0.22, -0.05);
-      capsula(cabeca, 0.11, 0.26, cabelo, 0.34, -0.22, -0.05);
+      topo(38, 50);
+      forma([[cx - 48, cabecaY - 44], [cx + 48, cabecaY - 44], [cx + 46, cabecaY - 16],
+             [cx + 24, cabecaY - 26], [cx, cabecaY - 15], [cx - 24, cabecaY - 26], [cx - 46, cabecaY - 16]], a.cabelo);
+      forma([[cx - 52, cabecaY - 30], [cx - 38, cabecaY - 34], [cx - 40, cabecaY + 52], [cx - 54, cabecaY + 40]], a.cabelo);
+      forma([[cx + 52, cabecaY - 30], [cx + 38, cabecaY - 34], [cx + 40, cabecaY + 52], [cx + 54, cabecaY + 40]], a.cabelo);
       break;
     case "raspado":
-      esfera(cabeca, 0.34, cabelo, 0, 0.13, -0.07, Object.assign({ escala: [0.98, 0.82, 0.98] }, cabeloMat));
+      g.beginPath(); g.ellipse(cx, cabecaY - 26, 48, 38, 0, Math.PI * 1.02, Math.PI * 1.98);
+      g.closePath(); g.fillStyle = a.cabelo; g.globalAlpha = 0.92; g.fill(); g.globalAlpha = 1;
       break;
-    default: // curto
-      esfera(cabeca, 0.35, cabelo, 0, 0.16, -0.09, Object.assign({ escala: [1, 0.8, 1] }, cabeloMat));
+    default:
+      topo(38, 49);
   }
-  const brilhoCabelo = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.035, 8, 24, Math.PI * 0.8),
-    new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35 }));
-  brilhoCabelo.position.set(-0.04, 0.17, 0.16); brilhoCabelo.rotation.set(-0.5, 0, 2.2);
-  cabeca.add(brilhoCabelo);
-  // área de clique generosa (invisível)
+  if (a.headset) {
+    g.beginPath(); g.arc(cx, cabecaY - 4, 56, Math.PI * 1.02, Math.PI * 1.98);
+    g.strokeStyle = "#150F38"; g.lineWidth = 9; g.stroke();
+    forma([[cx - 64, cabecaY - 16], [cx - 46, cabecaY - 16], [cx - 46, cabecaY + 22], [cx - 64, cabecaY + 22]], "#150F38");
+    forma([[cx + 46, cabecaY - 16], [cx + 64, cabecaY - 16], [cx + 64, cabecaY + 22], [cx + 46, cabecaY + 22]], "#150F38");
+    membro(cx - 54, cabecaY + 20, cx - 40, cabecaY + 44, cx - 22, cabecaY + 48, 5, "#150F38");
+    elipse(cx - 19, cabecaY + 48, 7, 7, "#22C8E5");
+  }
+  return cv;
+}
+function criarPersonagem(dados) {
+  const a = APARENCIA[dados.id] || APARENCIA_PADRAO;
+  const raiz = new THREE.Group();
+  const corpo = new THREE.Group(); raiz.add(corpo);
+  const texturas = {};
+  ["parado", "passoA", "passoB", "sentado", "sofa", "cafe"].forEach((pose) => {
+    const tex = new THREE.CanvasTexture(desenharBoneco(a, dados, pose));
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    texturas[pose] = tex;
+  });
+  const material = new THREE.SpriteMaterial({ map: texturas.parado, transparent: true, depthWrite: false });
+  const sprite = new THREE.Sprite(material);
+  sprite.scale.set(1.72, 2.36, 1);
+  sprite.position.y = 1.18;
+  corpo.add(sprite);
+  const caneca = { visible: false }; // compatibilidade: caneca já vai desenhada na pose
   const alvoClique = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.78, 2.5, 10),
     new THREE.MeshBasicMaterial({ visible: false }));
   alvoClique.position.y = 1.15;
   alvoClique.userData.agenteId = dados.id;
   raiz.add(alvoClique);
-  return { raiz, corpo, cabeca, pernaE, pernaD, bracoE, bracoD, caneca, alvoClique, tronco };
+  return { raiz, corpo, sprite, material, texturas, caneca, alvoClique, poseAtual: "parado" };
 }
-// poses: interpola membros para o alvo de cada modo
 function aplicarPose(p, modo, t, fase) {
-  const suave = 0.16;
-  const girar = (obj, eixo, alvo) => { obj.rotation[eixo] += (alvo - obj.rotation[eixo]) * suave; };
-  let corpoY = 0, corpoRotX = 0;
-  if (modo === "andando") {
-    const passo = Math.sin(t * 9 + fase);
-    girar(p.pernaE.quadril, "x", passo * 0.62);
-    girar(p.pernaD.quadril, "x", -passo * 0.62);
-    girar(p.pernaE.joelho, "x", Math.max(0, -passo) * 0.85);
-    girar(p.pernaD.joelho, "x", Math.max(0, passo) * 0.85);
-    girar(p.bracoE.ombro, "x", -passo * 0.55);
-    girar(p.bracoD.ombro, "x", passo * 0.55);
-    girar(p.bracoE.cotovelo, "x", -0.35 - Math.max(0, passo) * 0.3);
-    girar(p.bracoD.cotovelo, "x", -0.35 - Math.max(0, -passo) * 0.3);
-    corpoY = Math.abs(Math.cos(t * 9 + fase)) * 0.055;
-    corpoRotX = 0.06;
-    girar(p.cabeca, "y", Math.sin(t * 0.9 + fase) * 0.14);
-  } else if (modo === "sentado") { // na mesa, digitando
-    corpoY = -0.40;
-    girar(p.pernaE.quadril, "x", -1.42); girar(p.pernaD.quadril, "x", -1.42);
-    girar(p.pernaE.joelho, "x", 1.38); girar(p.pernaD.joelho, "x", 1.38);
-    const dig = Math.sin(t * 11 + fase), dig2 = Math.sin(t * 11 + fase + Math.PI);
-    girar(p.bracoE.ombro, "x", -0.62 + dig * 0.07);
-    girar(p.bracoD.ombro, "x", -0.62 + dig2 * 0.07);
-    girar(p.bracoE.cotovelo, "x", -0.72 + dig2 * 0.16);
-    girar(p.bracoD.cotovelo, "x", -0.72 + dig * 0.16);
-    corpoRotX = 0.10 + Math.sin(t * 2.1 + fase) * 0.02;
-    girar(p.cabeca, "x", -0.06 + Math.sin(t * 1.4 + fase) * 0.05);
-    girar(p.cabeca, "y", Math.sin(t * 0.55 + fase) * 0.10);
-  } else if (modo === "sofa") { // relaxado com café
-    corpoY = -0.38;
-    girar(p.pernaE.quadril, "x", -1.35); girar(p.pernaD.quadril, "x", -1.30);
-    girar(p.pernaE.joelho, "x", 1.30); girar(p.pernaD.joelho, "x", 1.22);
-    const gole = Math.max(0, Math.sin(t * 0.45 + fase)) ** 6; // gole de café de vez em quando
-    girar(p.bracoD.ombro, "x", -0.38 - gole * 0.55);
-    girar(p.bracoD.cotovelo, "x", -0.95 - gole * 0.75);
-    girar(p.bracoE.ombro, "x", -0.18);
-    girar(p.bracoE.cotovelo, "x", -0.55);
-    corpoRotX = -0.06 + Math.sin(t * 1.3 + fase) * 0.015;
-    girar(p.cabeca, "x", -gole * 0.22);
-    girar(p.cabeca, "y", Math.sin(t * 0.5 + fase) * 0.28);
-  } else { // parado em pé / café em pé
-    const respira = Math.sin(t * 1.8 + fase);
-    girar(p.pernaE.quadril, "x", 0.03); girar(p.pernaD.quadril, "x", -0.03);
-    girar(p.pernaE.joelho, "x", 0.04); girar(p.pernaD.joelho, "x", 0.04);
-    if (modo === "cafe") {
-      const gole = Math.max(0, Math.sin(t * 0.5 + fase)) ** 6;
-      girar(p.bracoD.ombro, "x", -0.42 - gole * 0.5);
-      girar(p.bracoD.cotovelo, "x", -1.0 - gole * 0.7);
-    } else {
-      girar(p.bracoD.ombro, "x", respira * 0.06);
-      girar(p.bracoD.cotovelo, "x", -0.18);
-    }
-    girar(p.bracoE.ombro, "x", -respira * 0.06);
-    girar(p.bracoE.cotovelo, "x", -0.18);
-    corpoY = respira * 0.012;
-    girar(p.cabeca, "y", Math.sin(t * 0.6 + fase) * 0.32);
-    girar(p.cabeca, "x", Math.sin(t * 0.83 + fase) * 0.06);
+  let pose = "parado";
+  if (modo === "andando") pose = Math.sin(t * 9 + fase) > 0 ? "passoA" : "passoB";
+  else if (modo === "sentado") pose = "sentado";
+  else if (modo === "sofa") pose = "sofa";
+  else if (modo === "cafe") pose = "cafe";
+  if (pose !== p.poseAtual) {
+    p.poseAtual = pose;
+    p.material.map = p.texturas[pose];
+    p.material.needsUpdate = true;
   }
-  p.corpo.position.y += (corpoY - p.corpo.position.y) * suave;
-  p.corpo.rotation.x += (corpoRotX - p.corpo.rotation.x) * suave;
+  const balanco = modo === "andando" ? Math.abs(Math.cos(t * 9 + fase)) * 0.045
+    : Math.sin(t * 1.8 + fase) * 0.012;
+  p.corpo.position.y = balanco;
 }
 
 // ------------------------------------------------------------ movimento
@@ -1715,17 +1791,19 @@ function atualizarAgentes(dt) {
       const pos = m.curva.getPointAt(u);
       const tangente = m.curva.getTangentAt(Math.min(0.999, u));
       // física: ninguém atravessa mesa/sofá/copa — desvia ao redor do móvel
-      const forcaColisao = Math.min(1, Math.min(u, 1 - u) / 0.10);
+      const forcaColisao = Math.min(1, Math.min(u, 1 - u) / 0.025);
       if (forcaColisao > 0) {
+       for (let passada = 0; passada < 3; passada++) {
         for (const c of O3.colisores) {
           const dx = pos.x - c.x, dz = pos.z - c.z;
-          const dist = Math.hypot(dx, dz), minimo = c.r + 0.38;
+          const dist = Math.hypot(dx, dz), minimo = c.r + 0.52;
           if (dist > 0.001 && dist < minimo) {
             const empurra = (minimo - dist) * forcaColisao;
             pos.x += (dx / dist) * empurra;
             pos.z += (dz / dist) * empurra;
           }
         }
+       }
         // separação entre agentes: não atravessa o colega
         O3.agentes.forEach((outro) => {
           if (outro === m) return;
@@ -1940,9 +2018,20 @@ function abrirFicha(id) {
     <div class="ficha-status"><span class="et-dot" style="background:${cor}"></span>${esc(a.status)} · ${esc(a.sala)}</div>
     <div class="nota">${esc(a.nota || "Sem nota registrada ainda.")}</div>
     <div class="meta-f"><span>Atualizado</span><span>${dataBR(a.atualizadoEm)}</span></div>
-    <button class="btn btn-primario" type="button" id="focarAgente">Ver no escritório</button>`;
+    <button class="btn btn-primario" type="button" id="focarAgente">Ver no escritório</button>
+    <form class="ficha-ordem" id="formOrdemFicha">
+      <input id="ordemFichaTexto" placeholder="Ordem direta para ${esc(a.nome)}" maxlength="600">
+      <button class="btn btn-primario" type="submit">Dar ordem para ${esc(a.nome)}</button>
+    </form>`;
   $("#painelFicha").classList.add("aberto");
   $("#fecharFicha").addEventListener("click", () => $("#painelFicha").classList.remove("aberto"));
+  $("#formOrdemFicha").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const t = $("#ordemFichaTexto").value.trim();
+    if (!t) { toast("Escreve a ordem primeiro, chefe."); return; }
+    await enviarOrdem(id, t);
+    abrirFicha(id);
+  });
   $("#focarAgente").addEventListener("click", () => {
     const m = O3.agentes.get(id);
     if (m) {
@@ -2137,7 +2226,53 @@ function renderAtividade() {
         <p>${esc(e.texto)}</p><small>${esc(rotuloAgente(e.agente))} · ${dataBR(e.data)}</small>
       </div></div>`).join("")}</div>`;
 }
-function render() { renderAprovacoes(); renderIndicadores(); sincronizarEscritorio(); renderAtas(); renderAtividade(); }
+
+function renderPainel() {
+  const por = (st) => estado.agentes.filter((a) => st.includes(a.status)).length;
+  const ordens = (estado.ordens || []).slice(0, 8);
+  $("#secPainel").innerHTML = `<h2><span class="risco"></span> Painel ao vivo — o que está acontecendo</h2>
+    <p class="sub">Clique em um agente para abrir a ficha e dar ordem direto pra ele. A ordem entra na fila da equipe e fica registrada aqui.</p>
+    <div class="painel-grade">
+      <div class="painel-num"><b>${por(["trabalhando","fiscalizando","revisando","monitorando"])}</b><span>trabalhando agora</span></div>
+      <div class="painel-num"><b>${por(["aguardando"])}</b><span>aguardando</span></div>
+      <div class="painel-num"><b>${por(["treinando","estudando"])}</b><span>treinando / estudando</span></div>
+      <div class="painel-num"><b>${(estado.ordens || []).filter((o) => o.status === "na_fila").length}</b><span>ordens suas na fila</span></div>
+      <div class="painel-num"><b>${estado.aprovacoes.filter((a) => a.status === "pendente").length}</b><span>decisões esperando você</span></div>
+    </div>
+    <form class="ordem-form" id="formOrdem">
+      <select id="ordemAgente" aria-label="Agente">${estado.agentes.map((a) => `<option value="${esc(a.id)}">${esc(a.nome)} — ${esc(CARGO_CURTO[a.id] || a.cargo)}</option>`).join("")}</select>
+      <input id="ordemTexto" placeholder="Sua ordem, chefe. Ex.: abordar as 9 empresas hoje" maxlength="600">
+      <button class="btn btn-primario" type="submit">Dar ordem</button>
+    </form>
+    ${ordens.length ? `<p class="sub" style="font-weight:800;color:var(--indigo)">Suas ordens recentes:</p>` +
+      ordens.map((o) => `<div class="ordem-item"><b>${esc(rotuloAgente(o.agente))}</b> · ${o.status === "na_fila" ? "na fila da equipe" : esc(o.status)} · ${dataBR(o.criadoEm)}<p>${esc(o.texto)}</p></div>`).join("") : ""}
+    <p class="sub" style="font-weight:800;color:var(--indigo);margin-top:16px">Equipe — clique para ficha e ordem:</p>
+    <div class="equipe-grade">${estado.agentes.map((a) => `
+      <button class="agente-card" type="button" data-agente="${esc(a.id)}">
+        <span class="et-dot" style="background:${COR_STATUS[a.status] || "#A78BFA"}"></span>
+        <b>${esc(a.nome)}</b> <span class="cargo-c">${esc(CARGO_CURTO[a.id] || a.cargo)}</span>
+        <p>${esc(a.status)} · ${esc(a.sala)}</p>
+        <p>${esc(a.nota || "Sem nota registrada ainda.")}</p>
+      </button>`).join("")}</div>`;
+  $("#formOrdem").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const textoOrdem = $("#ordemTexto").value.trim();
+    if (!textoOrdem) { toast("Escreve a ordem primeiro, chefe."); return; }
+    await enviarOrdem($("#ordemAgente").value, textoOrdem);
+  });
+  document.querySelectorAll("[data-agente]").forEach((b) => b.addEventListener("click", () => {
+    abrirFicha(b.dataset.agente);
+    $("#palco3d").scrollIntoView({ behavior: "smooth", block: "center" });
+  }));
+}
+async function enviarOrdem(agenteId, textoOrdem) {
+  try {
+    const r = await api("/api/ordem", { method: "POST", body: JSON.stringify({ agente: agenteId, texto: textoOrdem }) });
+    estado = r.estado; render();
+    toast("Ordem registrada e na fila da equipe, chefe.");
+  } catch (e) { toast(e.message); }
+}
+function render() { renderAprovacoes(); renderIndicadores(); sincronizarEscritorio(); renderPainel(); renderAtas(); renderAtividade(); }
 // ------------------------------------------------------------------ acesso
 // Acesso aberto (chefe, 26/12/2026): sem login, sem código. Abre direto
 // no escritório, aprovações como primeira tela.

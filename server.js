@@ -304,6 +304,25 @@ const servidor = http.createServer(async (req, res) => {
       return responderJson(res, 200, { ok: true, estado: estadoPublico() });
     }
 
+    if (rota === "/api/ordem" && req.method === "POST") {
+      const corpo = await lerCorpo(req);
+      const alvo = texto(corpo.agente, 80).toLowerCase();
+      const agente = estado.agentes.find((a) => a.id === alvo || a.nome.toLowerCase() === alvo);
+      const ordemTexto = texto(corpo.texto, 600);
+      if (!agente) return responderJson(res, 404, { erro: "Agente não encontrado." });
+      if (!ordemTexto) return responderJson(res, 400, { erro: "Escreva a ordem, chefe." });
+      if (!Array.isArray(estado.ordens)) estado.ordens = [];
+      const ordem = { id: idNovo("ord"), agente: agente.id, texto: ordemTexto, status: "na_fila", criadoEm: agora() };
+      estado.ordens.unshift(ordem);
+      estado.ordens = estado.ordens.slice(0, 50);
+      agente.status = "trabalhando";
+      agente.nota = "Ordem do chefe: " + ordemTexto;
+      agente.atualizadoEm = agora();
+      registrarAtividade("chefe", "Chefe deu ordem para " + agente.nome + " (" + agente.cargo + "): " + ordemTexto);
+      salvar();
+      return responderJson(res, 200, { ok: true, ordem, estado: estadoPublico() });
+    }
+
     // ---- API da equipe (Bearer EQUIPE_TOKEN) ----
     if (rota.startsWith("/api/equipe/")) {
       if (!EQUIPE_TOKEN) return responderJson(res, 503, { erro: "EQUIPE_TOKEN não definido no servidor; API da equipe recusada." });
