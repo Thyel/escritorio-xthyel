@@ -8,7 +8,7 @@
 <link rel="icon" href="/assets/simbolo.png">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;overflow:hidden;background:#0d0a24;font-family:"Segoe UI",system-ui,sans-serif;color:#fff}
+  html,body{height:100%;overflow:hidden;background:#000;font-family:"Segoe UI",system-ui,sans-serif;color:#fff}
   #jogo{position:fixed;inset:0;display:block;image-rendering:pixelated;touch-action:none;cursor:pointer}
   .hud button{pointer-events:auto}
   .hud{position:fixed;z-index:10;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -34,7 +34,7 @@
   #painel .fechar{position:absolute;top:10px;right:10px;padding:2px 9px}
   .selo{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:800;margin-top:8px}
   .trab{background:#14532d;color:#86efac}.aguard{background:#713f12;color:#fde68a}.erro{background:#7f1d1d;color:#fca5a5}.info{background:#1e3a5f;color:#93c5fd}
-  #ordemTxt{width:100%;padding:9px;border-radius:8px;border:2px solid #37278a;background:#0d0a24;color:#fff;font-size:14px;margin-top:6px}
+  #ordemTxt{width:100%;padding:9px;border-radius:8px;border:2px solid #37278a;background:#000;color:#fff;font-size:14px;margin-top:6px}
   .item{border:1px solid #37278a;border-radius:10px;padding:10px;margin-top:8px;background:#100b33}
   .item b{font-size:13.5px}.item p{margin-top:4px;font-size:12.5px}
   .linha{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
@@ -71,14 +71,14 @@ function redimensionar(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=inne
 addEventListener("resize",redimensionar);redimensionar();
 const TW=64,TH=32,MW=36,MH=26;
 const salas=[
- {nome:"Sala Executiva",x:1,y:1,w:10,h:7,chao:["#4c3a8f","#463584"],parede:"#2a1e5e"},
- {nome:"Comercial",x:12,y:1,w:11,h:7,chao:["#31572c","#2c4f28"],parede:"#1d3a1a"},
- {nome:"Marketing",x:24,y:1,w:11,h:7,chao:["#7c2d52","#72284b"],parede:"#4a1a32"},
- {nome:"Tecnológico",x:1,y:9,w:10,h:7,chao:["#155e6b","#135562"],parede:"#0c3a42"},
- {nome:"Operacional",x:12,y:9,w:11,h:7,chao:["#6b4e16","#614713"],parede:"#42300c"},
- {nome:"Sala de Reunião",x:24,y:9,w:11,h:7,chao:["#5b3a6e","#533464"],parede:"#382244"},
- {nome:"Copa e Descanso",x:1,y:17,w:16,h:8,chao:["#8a5a2b","#7f5226"],parede:"#543716"},
- {nome:"Recepção",x:18,y:17,w:17,h:8,chao:["#3a4a7a","#35446f"],parede:"#232e4f"}
+ {nome:"Sala Executiva",x:1,y:1,w:10,h:7,chao:["#5a4a72","#52436a"],parede:"#2a1e5e"},
+ {nome:"Comercial",x:12,y:1,w:11,h:7,chao:["#b9b3a4","#aea796"],parede:"#1d3a1a"},
+ {nome:"Marketing",x:24,y:1,w:11,h:7,chao:["#c4b8b0","#b8aaa2"],parede:"#4a1a32"},
+ {nome:"Tecnológico",x:1,y:9,w:10,h:7,chao:["#9fb4b8","#93a8ac"],parede:"#0c3a42"},
+ {nome:"Operacional",x:12,y:9,w:11,h:7,chao:["#b0a894","#a49c86"],parede:"#42300c"},
+ {nome:"Sala de Reunião",x:24,y:9,w:11,h:7,chao:["#7a2e35","#702a31"],parede:"#382244"},
+ {nome:"Copa e Descanso",x:1,y:17,w:16,h:8,chao:["#c9a06a","#bd945e"],parede:"#543716"},
+ {nome:"Recepção",x:18,y:17,w:17,h:8,chao:["#d8d8dc","#cbcbd2"],parede:"#232e4f"}
 ];
 const salaPorNome={};salas.forEach(s=>salaPorNome[s.nome]=s);
 const bloqueado=new Set(),paredeSet=new Set(),portaSet=new Set(),portas={};
@@ -153,6 +153,15 @@ for(const [nomeSala,ids] of Object.entries(ORDEM_SALA)){
   movel("sofa",s.x+13,s.y+4,{cor:"#37278a",sentavel:true});movel("sofa",s.x+14,s.y+4,{cor:"#37278a",sentavel:true});
   movel("planta",s.x+1,s.y+1);movel("planta",s.x+s.w-2,s.y+1);movel("planta",s.x+5,s.y+5);movel("planta",s.x+12,s.y+5);
 })();
+
+// decoração densa estilo Habbo: estantes, luminárias, tapetes, aquário
+for(const s of salas){
+  movel("estante",s.x+1,s.y+3);movel("luminaria",s.x+s.w-2,s.y+3);
+}
+movel("aquario",32,19);movel("globo",20,19);movel("relogio",26,18);
+movel("tapete",26,21,{cor:"#8b1e2d"});movel("tapete",29,12,{cor:"#5d2e63"});
+movel("tapete",8,20,{cor:"#a03a2e"});movel("planta",15,23);movel("planta",33,23);
+for(const m of moveis)if(m.tipo==="tapete")bloqueado.delete(chave(m.x,m.y));
 const LUGARES_CAFE=[{x:3,y:20},{x:4,y:20},{x:3,y:21}];
 const LUGARES_SOFA=moveis.filter(m=>m.tipo==="sofa").map(m=>({x:m.x,y:m.y}));
 
@@ -313,9 +322,9 @@ function desenharChao(){
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
     const[cx,cy]=iso(x,y),s=salaEm(x,y)||salas.find(s2=>x>=s2.x&&x<s2.x+s2.w&&y>=s2.y&&y<s2.y+s2.h);
     let cor;
-    if(paredeSet.has(chave(x,y)))cor="#191233";
+    if(paredeSet.has(chave(x,y)))cor="#2a2a32";
     else if(s)cor=s.chao[(x+y)%2];
-    else cor=(x+y)%2?"#241a4d":"#201745";
+    else cor=(x+y)%2?"#3c3c44":"#34343c";
     losango(cx,cy,TW,TH,cor);
     ctx.strokeStyle="rgba(0,0,0,.18)";ctx.lineWidth=1;
     ctx.beginPath();ctx.moveTo(cx,cy-TH/2);ctx.lineTo(cx+TW/2,cy);ctx.lineTo(cx,cy+TH/2);ctx.lineTo(cx-TW/2,cy);ctx.closePath();ctx.stroke();
@@ -323,31 +332,56 @@ function desenharChao(){
   }
 }
 function desenharParede(x,y){
-  const[cx,cy]=iso(x,y),s=salaEm(x,y+1)||salaEm(x+1,y)||salas.find(s2=>x>=s2.x&&x<s2.x+s2.w&&y>=s2.y&&y<s2.y+s2.h);
-  const base=s?s.parede:"#241a4d";
-  // só paredes de fundo (topo/esquerda) altas; frente baixa pra não esconder
-  const fundo=(s&&y===s.y), lateral=(s&&x===s.x);
-  const a=fundo?46:(lateral?26:6);
-  caixaIso(cx,cy,TW,TH,a,sombraCor(base,1.35),sombraCor(base,0.8),base);
-  if(fundo){ctx.fillStyle="rgba(255,255,255,.14)";ctx.fillRect(cx-TW/2,cy-a-2,TW,3);}
+  const s=salas.find(s2=>x>=s2.x&&x<s2.x+s2.w&&y>=s2.y&&y<s2.y+s2.h);
+  if(!s)return;
+  const[cx,cy]=iso(x,y);
+  const fundoY=(y===s.y),fundoX=(x===s.x);
+  if(!fundoY&&!fundoX){ // frente aberta tipo casa de boneca: só rodapé
+    caixaIso(cx,cy,TW,TH,5,"#8a7a5a","#5e5138","#77684c");return;
+  }
+  const alt=118;
+  const papel={ "Sala Executiva":"#3d2f63","Comercial":"#7d8b74","Marketing":"#8b6a7d",
+    "Tecnológico":"#5d7d84","Operacional":"#8b7d5d","Sala de Reunião":"#5d4a63",
+    "Copa e Descanso":"#a07a4a","Recepção":"#6a7a94"}[s.nome]||"#555";
+  caixaIso(cx,cy,TW,TH,alt,sombraCor(papel,1.25),sombraCor(papel,0.72),papel);
+  // faixa de madeira no topo e rodapé, como nas salas do Habbo
+  ctx.fillStyle="#6e4a26";
+  if(fundoY)poligono([[cx,cy-TH/2-alt],[cx+TW/2,cy-alt],[cx+TW/2,cy-alt+9],[cx,cy-TH/2-alt+9]],"#6e4a26");
+  if(fundoX)poligono([[cx-TW/2,cy-alt],[cx,cy-TH/2-alt],[cx,cy-TH/2-alt+9],[cx-TW/2,cy-alt+9]],"#7d552c");
+  // janela com céu/cidade em tiles alternados da parede de fundo
+  const naJanela=fundoY?((x-s.x)%3===1):((y-s.y)%3===1);
+  if(naJanela){
+    const jx=fundoY?cx+8:cx-24,jy=cy-alt+22;
+    ctx.fillStyle="#a8d4e8";ctx.fillRect(jx,jy,26,44);
+    ctx.fillStyle="#7ab0cc";ctx.fillRect(jx,jy+26,26,18);
+    ctx.fillStyle="#5d84a0";
+    ctx.fillRect(jx+3,jy+18,6,26);ctx.fillRect(jx+13,jy+12,7,32);ctx.fillRect(jx+21,jy+22,4,22);
+    ctx.strokeStyle="#4a3418";ctx.lineWidth=3;ctx.strokeRect(jx,jy,26,44);
+    ctx.beginPath();ctx.moveTo(jx+13,jy);ctx.lineTo(jx+13,jy+44);ctx.stroke();
+  }
 }
 function desenharMovel(m,tempo){
   const[cx,cy]=iso(m.x,m.y);
   switch(m.tipo){
-    case"mesa":caixaIso(cx,cy,TW*0.95,TH*0.95,16,sombraCor(m.cor,1.25),sombraCor(m.cor,0.65),sombraCor(m.cor,0.85));break;
+    case"mesa":
+      caixaIso(cx,cy,TW*0.98,TH*0.98,20,"#4a4038","#2e2822","#3d352c");
+      ctx.fillStyle="#5d5044";ctx.fillRect(cx-24,cy-8,16,12);ctx.fillRect(cx+8,cy-2,16,12);
+      ctx.strokeStyle="#1c1712";ctx.lineWidth=1;ctx.strokeRect(cx-24,cy-8,16,12);ctx.strokeRect(cx+8,cy-2,16,12);
+      ctx.fillStyle="#c9a227";ctx.fillRect(cx-18,cy-3,5,2);ctx.fillRect(cx+14,cy+3,5,2);
+      ctx.fillStyle=m.cor;ctx.fillRect(cx-26,cy-24,52,3);break;
     case"mesaReuniao":caixaIso(cx,cy,TW*0.98,TH*0.98,15,"#a9743f","#6e4520","#87582c");break;
     case"balcao":caixaIso(cx,cy,TW*0.98,TH*0.98,26,sombraCor(m.cor,1.3),sombraCor(m.cor,0.6),sombraCor(m.cor,0.85));
       ctx.fillStyle="#22c8e5";ctx.fillRect(cx-10,cy-34,20,4);break;
     case"mesinha":caixaIso(cx,cy,TW*0.7,TH*0.7,12,"#8b5e34","#5b3a1c","#744c26");break;
     case"pc":{const reg=personagens.get(m.agenteId);
       const ligado=reg&&reg.modo==="trabalhando";
-      ctx.fillStyle="#15151d";ctx.fillRect(cx-13,cy-46,26,20);
+      ctx.fillStyle="#15151d";ctx.fillRect(cx-16,cy-54,32,25);
       ctx.fillStyle=ligado?(Math.floor(tempo/300)%2?"#22c8e5":"#a78bfa"):"#2b2b38";
-      ctx.fillRect(cx-11,cy-44,22,16);
+      ctx.fillRect(cx-14,cy-52,28,21);
       if(ligado){ctx.fillStyle="rgba(255,255,255,.85)";
-        for(let i=0;i<3;i++)ctx.fillRect(cx-9,cy-41+i*5,8+((tempo/200+i*3)%9),2);}
-      ctx.fillStyle="#15151d";ctx.fillRect(cx-3,cy-26,6,5);
-      ctx.fillStyle="#3a3a48";ctx.fillRect(cx-11,cy-21,22,4);break;}
+        for(let i=0;i<3;i++)ctx.fillRect(cx-11,cy-49+i*6,10+((tempo/200+i*3)%12),2);}
+      ctx.fillStyle="#15151d";ctx.fillRect(cx-3,cy-29,6,6);
+      ctx.fillStyle="#e8e4da";ctx.fillRect(cx-14,cy-23,28,5);ctx.fillStyle="#9a948a";for(let i=0;i<6;i++)ctx.fillRect(cx-12+i*4,cy-22,3,3);break;}
     case"cadeira":
       caixaIso(cx,cy,TW*0.52,TH*0.52,10,sombraCor(m.cor,1.2),sombraCor(m.cor,0.6),sombraCor(m.cor,0.85));
       poligono([[cx-13,cy-8],[cx+2,cy-16],[cx+2,cy-38],[cx-13,cy-30]],sombraCor(m.cor,0.95));
@@ -373,6 +407,39 @@ function desenharMovel(m,tempo){
     case"geladeira":
       caixaIso(cx,cy,TW*0.62,TH*0.62,52,"#e8e8f2","#9a9aad","#c6c6d4");
       ctx.fillStyle="#7a7a8d";ctx.fillRect(cx+6,cy-72,3,20);break;
+    case"estante":
+      caixaIso(cx,cy,TW*0.8,TH*0.8,58,"#6e4a26","#4a3016","#5d3e20");
+      for(let pr=0;pr<3;pr++){const yy=cy-52+pr*17;
+        const cores=["#b03a3a","#3a6bb0","#3aa05a","#d69a2e","#7c3aed","#d6568c"];
+        for(let i=0;i<6;i++){ctx.fillStyle=cores[(i+pr*2)%6];ctx.fillRect(cx-22+i*7,yy,5,13);}}
+      break;
+    case"luminaria":
+      ctx.fillStyle="#2a2a32";ctx.fillRect(cx-2,cy-52,4,52);
+      poligono([[cx-13,cy-52],[cx+13,cy-52],[cx+8,cy-70],[cx-8,cy-70]],"#f2d492");
+      ctx.fillStyle="rgba(255,220,140,.28)";ctx.beginPath();ctx.arc(cx,cy-58,24,0,7);ctx.fill();break;
+    case"aquario":
+      caixaIso(cx,cy,TW*0.95,TH*0.95,16,"#3d4a52","#26303a","#323e46");
+      ctx.fillStyle="rgba(90,180,220,.75)";ctx.fillRect(cx-26,cy-58,52,40);
+      ctx.strokeStyle="#1c262e";ctx.lineWidth=3;ctx.strokeRect(cx-26,cy-58,52,40);
+      ctx.fillStyle="#2cab58";for(let i=0;i<4;i++)ctx.fillRect(cx-20+i*12,cy-34-((i*7)%12),4,16+((i*7)%12));
+      ctx.fillStyle="#ff9a3d";const peixe=Math.sin(tempo/500)*14;
+      ctx.beginPath();ctx.ellipse(cx+peixe,cy-42,7,4,0,0,7);ctx.fill();
+      ctx.fillStyle="#15151d";ctx.fillRect(cx-28,cy-64,56,7);break;
+    case"globo":
+      ctx.fillStyle="#4a3016";ctx.fillRect(cx-3,cy-26,6,26);
+      ctx.fillStyle="#3a8bc2";ctx.beginPath();ctx.arc(cx,cy-42,17,0,7);ctx.fill();
+      ctx.fillStyle="#3aa05a";ctx.beginPath();ctx.arc(cx-6,cy-46,7,0,7);ctx.arc(cx+7,cy-36,6,0,7);ctx.fill();
+      ctx.strokeStyle="#c9a227";ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy-42,19,0.4,2.6);ctx.stroke();break;
+    case"relogio":
+      ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(cx,cy-78,15,0,7);ctx.fill();
+      ctx.strokeStyle="#2a2a32";ctx.lineWidth=3;ctx.stroke();
+      const agora=new Date(),hh=agora.getHours()%12,mm=agora.getMinutes();
+      ctx.strokeStyle="#15151d";ctx.lineWidth=2;ctx.beginPath();
+      ctx.moveTo(cx,cy-78);ctx.lineTo(cx+Math.sin(hh/12*6.28)*8,cy-78-Math.cos(hh/12*6.28)*8);
+      ctx.moveTo(cx,cy-78);ctx.lineTo(cx+Math.sin(mm/60*6.28)*12,cy-78-Math.cos(mm/60*6.28)*12);ctx.stroke();break;
+    case"tapete":
+      losango(cx,cy,TW*2.6,TH*2.6,m.cor);losango(cx,cy,TW*2.2,TH*2.2,sombraCor(m.cor,1.25));
+      losango(cx,cy,TW*1.2,TH*1.2,sombraCor(m.cor,0.8));break;
     case"quadro":case"telao":case"logoParede":{
       const[cx2,cy2]=iso(m.x,m.y);
       ctx.fillStyle="#0d0a24";ctx.fillRect(cx2-34,cy2-84,68,42);
@@ -380,7 +447,7 @@ function desenharMovel(m,tempo){
       if(m.tipo==="logoParede"){ctx.font="900 21px 'Segoe UI'";ctx.textAlign="center";
         ctx.fillStyle="#ec4899";ctx.fillText("XTHYEL",cx2,cy2-56);
         ctx.fillStyle="#22c8e5";ctx.beginPath();ctx.arc(cx2+38,cy2-60,4,0,7);ctx.fill();}
-      else if(m.tipo==="telao"){ctx.fillStyle="#22c8e5";ctx.font="800 12px 'Segoe UI'";ctx.textAlign="center";
+      else if(m.tipo==="telao"){ctx.fillStyle="#22c8e5";ctx.font="800 11px 'Segoe UI'";ctx.textAlign="center";
         ctx.fillText(estado&&estado.pedidoReuniao?"REUNIÃO GERAL":"XTHYEL",cx2,cy2-58);}
       else{ctx.fillStyle="#a78bfa";for(let i=0;i<3;i++)ctx.fillRect(cx2-26,cy2-76+i*11,34+((i*17)%18),5);}
       break;}
@@ -388,6 +455,7 @@ function desenharMovel(m,tempo){
 }
 function desenharPersonagem(p,tempo,rotulo,cargoCurto){
   const[cx,cy]=iso(p.x,p.y);
+  ctx.save();ctx.translate(cx,cy);ctx.scale(1.32,1.32);ctx.translate(-cx,-cy);
   const passo=p.andando?Math.sin(p.frame)*3:0;
   const bob=p.andando?Math.abs(Math.sin(p.frame))*2:Math.sin(tempo/600+p.x)*0.7;
   const sent=p.sentado;
@@ -425,7 +493,7 @@ function desenharPersonagem(p,tempo,rotulo,cargoCurto){
   else if(ap.estilo==="espetado"){for(const dx of[-12,-5,3,9])px(dx,-72,6,12,ap.cabelo);px(-12,-63,24,6,ap.cabelo);}
   else{px(-12,-65,24,9,ap.cabelo);if(tras)px(-12,-62,24,18,ap.cabelo);}
   // nome + cargo
-  ctx.textAlign="center";ctx.font="800 12px 'Segoe UI',sans-serif";
+  ctx.textAlign="center";ctx.font="800 11px 'Segoe UI',sans-serif";
   const rot=rotulo||p.nome;
   ctx.fillStyle="rgba(13,10,36,.78)";
   const larg=ctx.measureText(rot).width+12;
@@ -440,6 +508,7 @@ function desenharPersonagem(p,tempo,rotulo,cargoCurto){
     ctx.fillStyle=p.indicadorCor||"#b91c1c";ctx.font="900 15px 'Segoe UI'";
     ctx.fillText(p.indicador,cx+20,baseY-81+flutua);
   }
+  ctx.restore();
   if(p.balao&&tempo<p.balaoAte){
     ctx.font="700 13px 'Segoe UI'";
     const larg2=Math.min(230,ctx.measureText(p.balao).width+20);
@@ -470,9 +539,7 @@ function desenhar(tempo){
     cam.y+=(H/2-(cy-40)*cam.zoom-cam.y)*0.08;
   }
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  const grad=ctx.createLinearGradient(0,0,0,H);
-  grad.addColorStop(0,"#171040");grad.addColorStop(1,"#0d0a24");
-  ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
   ctx.translate(cam.x,cam.y);ctx.scale(cam.zoom,cam.zoom);
   desenharChao();
   if(hoverTile&&livre(hoverTile.x,hoverTile.y)){
