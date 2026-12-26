@@ -545,7 +545,7 @@ const MAT_CACHE = new Map();
 function mat(cor, opcoes) {
   const chave = cor + "|" + JSON.stringify(opcoes || {});
   if (!MAT_CACHE.has(chave)) {
-    MAT_CACHE.set(chave, new THREE.MeshStandardMaterial(Object.assign({ color: cor, roughness: 0.82, metalness: 0.02 }, opcoes || {})));
+    MAT_CACHE.set(chave, new THREE.MeshStandardMaterial(Object.assign({ color: cor, roughness: 0.62, metalness: 0.04 }, opcoes || {})));
   }
   return MAT_CACHE.get(chave);
 }
@@ -582,7 +582,7 @@ function cilindro(pai, rTopo, rBase, h, cor, x, y, z, opcoes) {
 }
 function esfera(pai, r, cor, x, y, z, opcoes) {
   const c = `e${r}`;
-  if (!GEO_CACHE.has(c)) GEO_CACHE.set(c, new THREE.SphereGeometry(r, 14, 10));
+  if (!GEO_CACHE.has(c)) GEO_CACHE.set(c, new THREE.SphereGeometry(r, 28, 20));
   const m = new THREE.Mesh(GEO_CACHE.get(c), (opcoes && opcoes.material) || mat(cor, opcoes && opcoes.matOp));
   m.position.set(x, y, z);
   if (opcoes && opcoes.escala) m.scale.set(opcoes.escala[0], opcoes.escala[1], opcoes.escala[2]);
@@ -595,7 +595,7 @@ function esfera(pai, r, cor, x, y, z, opcoes) {
 }
 function capsula(pai, r, comp, cor, x, y, z, opcoes) {
   const c = `p${r},${comp}`;
-  if (!GEO_CACHE.has(c)) GEO_CACHE.set(c, new THREE.CapsuleGeometry(r, comp, 4, 10));
+  if (!GEO_CACHE.has(c)) GEO_CACHE.set(c, new THREE.CapsuleGeometry(r, comp, 8, 20));
   const m = new THREE.Mesh(GEO_CACHE.get(c), (opcoes && opcoes.material) || mat(cor, opcoes && opcoes.matOp));
   m.position.set(x, y, z);
   if (opcoes && opcoes.escala) m.scale.set(opcoes.escala[0], opcoes.escala[1], opcoes.escala[2]);
@@ -1495,6 +1495,31 @@ function atualizarAgentes(dt) {
       const u = Math.min(1, m.percorrido);
       const pos = m.curva.getPointAt(u);
       const tangente = m.curva.getTangentAt(Math.min(0.999, u));
+      // física: ninguém atravessa mesa/sofá/copa — desvia ao redor do móvel
+      const forcaColisao = Math.min(1, Math.min(u, 1 - u) / 0.10);
+      if (forcaColisao > 0) {
+        for (const c of O3.colisores) {
+          const dx = pos.x - c.x, dz = pos.z - c.z;
+          const dist = Math.hypot(dx, dz), minimo = c.r + 0.38;
+          if (dist > 0.001 && dist < minimo) {
+            const empurra = (minimo - dist) * forcaColisao;
+            pos.x += (dx / dist) * empurra;
+            pos.z += (dz / dist) * empurra;
+          }
+        }
+        // separação entre agentes: não atravessa o colega
+        O3.agentes.forEach((outro) => {
+          if (outro === m) return;
+          const op = outro.personagem.raiz.position;
+          const dx = pos.x - op.x, dz = pos.z - op.z;
+          const dist = Math.hypot(dx, dz);
+          if (dist > 0.001 && dist < 0.85) {
+            const empurra = (0.85 - dist) * 0.6 * forcaColisao;
+            pos.x += (dx / dist) * empurra;
+            pos.z += (dz / dist) * empurra;
+          }
+        });
+      }
       raiz.position.set(pos.x, 0, pos.z);
       if (tangente.lengthSq() > 0.001) {
         const alvoRot = Math.atan2(tangente.x, tangente.z);
@@ -1725,7 +1750,7 @@ function iniciarEscritorio3d() {
   renderizador.shadowMap.type = THREE.PCFSoftShadowMap;
   renderizador.outputEncoding = THREE.sRGBEncoding;
   renderizador.toneMapping = THREE.ACESFilmicToneMapping;
-  renderizador.toneMappingExposure = 0.98;
+  renderizador.toneMappingExposure = 1.06;
   renderizador.setClearColor(0x000000, 0);
   O3.renderizador = renderizador;
   O3.palco.prepend(renderizador.domElement);
