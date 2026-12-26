@@ -143,15 +143,6 @@ h2 .risco{width:26px;height:5px;border-radius:99px;background:linear-gradient(90
 .evento p{font-size:14px;line-height:1.5}
 .evento small{color:var(--suave);font-size:12px;font-weight:600}
 /* Login / ficha / toast */
-.veu{position:fixed;inset:0;z-index:80;background:linear-gradient(150deg,rgba(21,15,56,.88),rgba(55,39,138,.82));display:grid;place-items:center;padding:18px}
-.login{background:#fff;border-radius:24px;padding:28px;width:min(400px,100%);box-shadow:0 30px 70px rgba(0,0,0,.4);text-align:center}
-.login img{width:92px;height:92px;border-radius:22px;object-fit:cover}
-.login h2{justify-content:center;margin-top:12px;font-size:21px}
-.login p{color:var(--suave);font-size:13.5px;margin:6px 0 16px;line-height:1.45}
-.login label{display:block;text-align:left;font-size:12.5px;font-weight:800;color:var(--indigo);margin:12px 0 5px}
-.login input{width:100%;padding:13px 14px;border:1.5px solid var(--linha);border-radius:13px;font:inherit;background:#FCFBFF}
-.login input:focus{outline:2px solid var(--violeta);border-color:transparent}
-.login .btn{width:100%;margin-top:18px;padding:14px}
 .erro{color:#DC2626;font-size:13.5px;font-weight:700;margin-top:12px;min-height:18px}
 .ficha{background:#fff;border-radius:24px;width:min(430px,100%);max-height:88vh;overflow:auto;padding:24px;box-shadow:0 30px 70px rgba(0,0,0,.4)}
 .ficha .retrato{width:150px;margin:auto}
@@ -201,7 +192,6 @@ h2 .risco{width:26px;height:5px;border-radius:99px;background:linear-gradient(90
     </div>
     <div class="acoes">
       <button class="btn btn-primario" id="btnReuniao" type="button">Reunião geral</button>
-      <button class="btn btn-fantasma" id="btnSair" type="button">Sair</button>
     </div>
   </div>
 </header>
@@ -246,24 +236,6 @@ h2 .risco{width:26px;height:5px;border-radius:99px;background:linear-gradient(90
 </main>
 <p class="rodape">XTHYEL · escritório digital da agência · dados reais registrados pela equipe</p>
 
-<div class="veu oculto" id="veuLogin">
-  <form class="login" id="formLogin">
-    <img src="/assets/logo.png" alt="XTHYEL">
-    <h2 id="loginTitulo">Bem-vindo, chefe</h2>
-    <p id="loginTexto">Entre para ver o escritório, as aprovações e os números da agência.</p>
-    <label for="campoUsuario">Usuário</label>
-    <input id="campoUsuario" autocomplete="username" required>
-    <label for="campoSenha">Senha</label>
-    <input id="campoSenha" type="password" autocomplete="current-password" required>
-    <div id="blocoCodigo" class="oculto">
-      <label for="campoCodigo">Código de setup</label>
-      <input id="campoCodigo" autocomplete="off">
-    </div>
-    <button class="btn btn-primario" type="submit" id="btnEntrar">Entrar</button>
-    <div class="erro" id="loginErro" role="alert"></div>
-  </form>
-</div>
-
 <div class="toast" id="toast" role="status"></div>
 <!-- Three.js r149 (build oficial) embutido: a CSP do servidor bloqueia CDN
      e a whitelist não serve arquivos JS novos; embutir evita tocar no server.js. -->
@@ -282,7 +254,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const reais = (n) => "R$ " + Number(n || 0).toLocaleString("pt-BR", {minimumFractionDigits: 0, maximumFractionDigits: 2});
 const dataBR = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleString("pt-BR", {day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}); };
-let estado = null, precisaSetup = false, timerToast = null;
+let estado = null, timerToast = null;
 function toast(msg) {
   const t = $("#toast"); t.textContent = msg; t.classList.add("mostra");
   clearTimeout(timerToast); timerToast = setTimeout(() => t.classList.remove("mostra"), 3600);
@@ -2167,43 +2139,17 @@ function renderAtividade() {
 }
 function render() { renderAprovacoes(); renderIndicadores(); sincronizarEscritorio(); renderAtas(); renderAtividade(); }
 // ------------------------------------------------------------------ acesso
+// Acesso aberto (chefe, 26/12/2026): sem login, sem código. Abre direto
+// no escritório, aprovações como primeira tela.
 async function carregar() {
   try {
     estado = await api("/api/estado");
     $("#app").classList.remove("oculto");
-    $("#veuLogin").classList.add("oculto");
     render();
   } catch (e) {
-    $("#app").classList.add("oculto");
-    const s = await api("/api/sessao").catch(() => ({precisaSetup: false, setupExigeCodigo: false}));
-    precisaSetup = !!s.precisaSetup;
-    $("#loginTitulo").textContent = precisaSetup ? "Primeiro acesso, chefe" : "Bem-vindo, chefe";
-    $("#loginTexto").textContent = s.setupBloqueado
-      ? "Setup bloqueado por segurança: defina SETUP_CODE (ou ADMIN_USUARIO e ADMIN_SENHA) nas variáveis do Render e faça novo deploy. Ninguém cria login sem isso."
-      : precisaSetup
-        ? "Crie seu usuário e senha do escritório com o código de setup. Depois disso, o setup fecha e só você entra."
-        : "Entre para ver o escritório, as aprovações e os números da agência.";
-    $("#btnEntrar").textContent = precisaSetup ? "Criar meu acesso" : "Entrar";
-    $("#btnEntrar").disabled = !!s.setupBloqueado;
-    $("#blocoCodigo").classList.toggle("oculto", !(precisaSetup && s.setupExigeCodigo));
-    $("#veuLogin").classList.remove("oculto");
+    if (!estado) toast("Não consegui carregar o escritório agora. Tentando de novo em 15s.");
   }
 }
-$("#formLogin").addEventListener("submit", async (ev) => {
-  ev.preventDefault();
-  $("#loginErro").textContent = "";
-  const dados = {usuario: $("#campoUsuario").value.trim(), senha: $("#campoSenha").value, codigo: $("#campoCodigo").value.trim()};
-  try {
-    await api(precisaSetup ? "/api/setup" : "/api/login", {method: "POST", body: JSON.stringify(dados)});
-    $("#campoSenha").value = "";
-    await carregar();
-    toast(precisaSetup ? "Acesso criado, chefe. Bem-vindo ao escritório." : "Bem-vindo de volta, chefe.");
-  } catch (e) { $("#loginErro").textContent = e.message; }
-});
-$("#btnSair").addEventListener("click", async () => {
-  await api("/api/logout", {method: "POST", body: "{}"}).catch(() => {});
-  estado = null; carregar();
-});
 $("#btnReuniao").addEventListener("click", async () => {
   if (!estado) return;
   const tema = prompt("Tema da reunião geral (pode deixar em branco):", "");

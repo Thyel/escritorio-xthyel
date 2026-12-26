@@ -14,10 +14,9 @@ const RAIZ = __dirname;
 const ARQ_ESTADO = path.join(RAIZ, "dados", "estado.json");
 const CHAVE_REDIS = "escritorio:estado";
 
-const ADMIN_USUARIO_ENV = String(process.env.ADMIN_USUARIO || "").trim();
-const ADMIN_SENHA_ENV = String(process.env.ADMIN_SENHA || "");
+// Acesso aberto por ordem do chefe (26/12/2026): sem login, sem código.
+// Só a API da equipe continua com EQUIPE_TOKEN (interna, invisível).
 const EQUIPE_TOKEN = String(process.env.EQUIPE_TOKEN || "");
-const SETUP_CODE = String(process.env.SETUP_CODE || "");
 const UPSTASH_URL = String(process.env.UPSTASH_REDIS_REST_URL || "").trim().replace(/\/+$/, "");
 const UPSTASH_TOKEN = String(process.env.UPSTASH_REDIS_REST_TOKEN || "");
 const REDIS_ATIVO = !!(UPSTASH_URL && UPSTASH_TOKEN);
@@ -38,20 +37,6 @@ function igualSeguro(a, b) {
   if (ba.length !== bb.length) return false;
   return crypto.timingSafeEqual(ba, bb);
 }
-// Senha só como hash scrypt (salt aleatório por senha).
-function hashSenha(senha) {
-  const salt = crypto.randomBytes(16).toString("hex");
-  const hash = crypto.scryptSync(String(senha), salt, 64).toString("hex");
-  return { salt, hash };
-}
-function confereSenha(senha, registro) {
-  if (!registro || !registro.salt || !registro.hash) return false;
-  const tentativa = crypto.scryptSync(String(senha), registro.salt, 64);
-  const guardado = Buffer.from(registro.hash, "hex");
-  return tentativa.length === guardado.length && crypto.timingSafeEqual(tentativa, guardado);
-}
-// Se a senha veio de variável de ambiente, ela só vive em memória como hash.
-const ADMIN_ENV_HASH = ADMIN_SENHA_ENV ? hashSenha(ADMIN_SENHA_ENV) : null;
 
 // ------------------------------------------------------------ estado inicial
 // Dados reais de 25/12/2026 (pipeline.md / reunioes.md). Nada inventado.
@@ -60,8 +45,6 @@ function estadoInicial() {
   return {
     versao: 1,
     criadoEm: agora(),
-    admin: null, // {usuario, salt, hash} quando criado no primeiro acesso
-    segredoSessao: crypto.randomBytes(32).toString("hex"),
     indicadores: {
       meta: 500, metaData: "2027-01-05", faturado: 0, recorrente: 0,
       comerciosMapeados: 84, empresasFortaleza: 42,
@@ -205,7 +188,10 @@ function completarEstado() {
       else estado.agentes.push(oficial);
     }
   }
-  if (!estado.segredoSessao) estado.segredoSessao = crypto.randomBytes(32).toString("hex");
+  // Estado antigo pode trazer admin/segredoSessao do login removido:
+  // apaga para não vazar nem ressuscitar acesso.
+  delete estado.admin;
+  delete estado.segredoSessao;
 }
 function estadoPublico() {
   const copia = JSON.parse(JSON.stringify(estado));
@@ -217,52 +203,6 @@ function estadoPublico() {
 function registrarAtividade(agente, textoAtiv) {
   estado.atividade.unshift({ id: idNovo("at"), data: agora(), agente: texto(agente, 40) || "equipe", texto: texto(textoAtiv, 600) });
   estado.atividade = estado.atividade.slice(0, 200);
-}
-
-// ------------------------------------------------------------------- sessão
-function assinar(payloadB64) {
-  return crypto.createHmac("sha256", estado.segredoSessao).update(payloadB64).digest("base64url");
-}
-function criarCookieSessao(usuario, req) {
-  const payload = Buffer.from(JSON.stringify({ u: usuario, exp: Date.now() + 7 * 24 * 3600 * 1000 })).toString("base64url");
-  const valor = payload + "." + assinar(payload);
-  const seguro = String(req.headers["x-forwarded-proto"] || "").includes("https") ? "; Secure" : "";
-  return "sessao=" + valor + "; HttpOnly; SameSite=Lax; Path=/; Max-Age=" + 7 * 24 * 3600 + seguro;
-}
-function usuarioLogado(req) {
-  const bruto = String(req.headers.cookie || "");
-  const par = bruto.split(";").map((s) => s.trim()).find((s) => s.startsWith("sessao="));
-  if (!par) return null;
-  const valor = par.slice("sessao=".length);
-  const [payload, assinatura] = valor.split(".");
-  if (!payload || !assinatura || !igualSeguro(assinatura, assinar(payload))) return null;
-  try {
-    const dados = JSON.parse(Buffer.from(payload, "base64url").toString("utf8"));
-    if (!dados.u || !dados.exp || dados.exp < Date.now()) return null;
-    return dados.u;
-  } catch { return null; }
-}
-function precisaSetup() {
-  return !(ADMIN_USUARIO_ENV && ADMIN_SENHA_ENV) && !(estado.admin && estado.admin.usuario);
-}
-// Sem ADMIN_* de ambiente, o setup so abre com SETUP_CODE configurado:
-// publicar sem os dois nunca deixa o primeiro visitante criar o login.
-function setupBloqueado() {
-  return precisaSetup() && !SETUP_CODE;
-}
-
-// Rate limit de login: 8 falhas por IP em 10 minutos.
-const falhasLogin = new Map();
-function loginBloqueado(ip) {
-  const reg = falhasLogin.get(ip);
-  if (!reg) return false;
-  if (Date.now() - reg.desde > 10 * 60 * 1000) { falhasLogin.delete(ip); return false; }
-  return reg.n >= 8;
-}
-function registrarFalhaLogin(ip) {
-  const reg = falhasLogin.get(ip);
-  if (!reg || Date.now() - reg.desde > 10 * 60 * 1000) falhasLogin.set(ip, { n: 1, desde: Date.now() });
-  else reg.n += 1;
 }
 
 // --------------------------------------------------------------------- HTTP
@@ -316,7 +256,6 @@ const servidor = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://localhost");
     const rota = url.pathname;
-    const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
 
     // Arquivos públicos (whitelist: server.js e dados/ nunca são servidos)
     if (req.method === "GET" && ARQUIVOS_PUBLICOS.has(rota)) {
@@ -337,58 +276,11 @@ const servidor = http.createServer(async (req, res) => {
     if (rota === "/api/saude" && req.method === "GET") {
       return responderJson(res, 200, { ok: true, persistencia: REDIS_ATIVO ? "upstash" : "local" });
     }
-    if (rota === "/api/sessao" && req.method === "GET") {
-      return responderJson(res, 200, { logado: !!usuarioLogado(req), precisaSetup: precisaSetup(), setupExigeCodigo: !!SETUP_CODE, setupBloqueado: setupBloqueado() });
-    }
-
-    if (rota === "/api/setup" && req.method === "POST") {
-      if (!precisaSetup()) return responderJson(res, 403, { erro: "Setup já fechado: o usuário do chefe já existe." });
-      if (setupBloqueado()) return responderJson(res, 403, { erro: "Setup recusado: defina SETUP_CODE (ou ADMIN_USUARIO e ADMIN_SENHA) nas variáveis do Render e faça novo deploy." });
-      const corpo = await lerCorpo(req);
-      if (!igualSeguro(texto(corpo.codigo, 200), SETUP_CODE)) {
-        return responderJson(res, 401, { erro: "Código de setup incorreto." });
-      }
-      const usuario = texto(corpo.usuario, 60);
-      const senha = String(corpo.senha || "");
-      if (usuario.length < 2) return responderJson(res, 400, { erro: "Informe um usuário." });
-      if (senha.length < 6) return responderJson(res, 400, { erro: "A senha precisa de pelo menos 6 caracteres." });
-      const { salt, hash } = hashSenha(senha);
-      estado.admin = { usuario, salt, hash, criadoEm: agora() };
-      registrarAtividade("sistema", "Usuário do chefe criado no primeiro acesso; setup fechado.");
-      salvar();
-      return responderJson(res, 200, { ok: true }, { "Set-Cookie": criarCookieSessao(usuario, req) });
-    }
-
-    if (rota === "/api/login" && req.method === "POST") {
-      if (loginBloqueado(ip)) return responderJson(res, 429, { erro: "Muitas tentativas. Aguarde alguns minutos e tente de novo." });
-      const corpo = await lerCorpo(req);
-      const usuario = texto(corpo.usuario, 60);
-      const senha = String(corpo.senha || "");
-      let ok = false;
-      if (ADMIN_USUARIO_ENV && ADMIN_SENHA_ENV) {
-        ok = igualSeguro(usuario, ADMIN_USUARIO_ENV) && confereSenha(senha, ADMIN_ENV_HASH);
-      } else if (estado.admin) {
-        ok = igualSeguro(usuario, estado.admin.usuario) && confereSenha(senha, estado.admin);
-      }
-      if (!ok) {
-        registrarFalhaLogin(ip);
-        return responderJson(res, 401, { erro: "Usuário ou senha incorretos." });
-      }
-      falhasLogin.delete(ip);
-      return responderJson(res, 200, { ok: true }, { "Set-Cookie": criarCookieSessao(usuario, req) });
-    }
-
-    if (rota === "/api/logout" && req.method === "POST") {
-      return responderJson(res, 200, { ok: true }, { "Set-Cookie": "sessao=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0" });
-    }
-
-    // ---- Área do chefe (só logado) ----
+    // ---- Área do chefe (acesso aberto, ordem 26/12/2026) ----
     if (rota === "/api/estado" && req.method === "GET") {
-      if (!usuarioLogado(req)) return responderJson(res, 401, { erro: "Faça login para ver o escritório." });
       return responderJson(res, 200, estadoPublico());
     }
     if (rota === "/api/aprovacoes/decidir" && req.method === "POST") {
-      if (!usuarioLogado(req)) return responderJson(res, 401, { erro: "Faça login para decidir." });
       const corpo = await lerCorpo(req);
       const item = estado.aprovacoes.find((a) => a.id === texto(corpo.id, 80));
       if (!item) return responderJson(res, 404, { erro: "Pedido não encontrado (talvez já decidido)." });
@@ -405,7 +297,6 @@ const servidor = http.createServer(async (req, res) => {
       return responderJson(res, 200, { ok: true, estado: estadoPublico() });
     }
     if (rota === "/api/reuniao-geral" && req.method === "POST") {
-      if (!usuarioLogado(req)) return responderJson(res, 401, { erro: "Faça login para chamar a reunião." });
       const corpo = await lerCorpo(req).catch(() => ({}));
       estado.pedidoReuniao = { id: idNovo("reu"), pedidoEm: agora(), tema: texto(corpo.tema, 200) || "Reunião geral chamada pelo chefe", status: "aguardando_equipe" };
       registrarAtividade("chefe", "Chefe chamou reunião geral pelo escritório: " + estado.pedidoReuniao.tema);
